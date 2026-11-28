@@ -189,3 +189,17 @@
     owner: root
     group: root
     mode: "0644"
+
+# Last, as in crew's guide: it reads the config.json copied above. Root clones
+# the handbook under clones/, which the copies above leave alone; the helpers
+# repositories too once `helpers` may name them, which the assert above still
+# refuses. On every run, since a handbook merge reaches the workers only then.
+# Exit 3 is a clone made or moved, 0 every clone already at its ref. A dry run
+# skips it, as any command.
+- name: Clone of the handbook
+  ansible.builtin.command:
+    cmd: "{{ crew_root }}/crew-manager/manager.py sources"
+  register: _crew_sources
+  changed_when: _crew_sources.rc == 3
+  failed_when: _crew_sources.rc not in [0, 3]
+  when: _crew_from_0_29 | bool

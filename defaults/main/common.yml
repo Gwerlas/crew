@@ -50,8 +50,9 @@ crew_root: /usr/local/libexec/crew
 
 # The crew release the tooling under crew_root comes from, and where it is
 # checked out, root-owned like what is copied from it. The plugin of the
-# owner's session must be at the same release.
+# owner's session must be at the same release. A release older than 0.29.0
+# still installs, without the clones of the handbook and helpers.
 crew_repo: https://gitlab.com/yoanncolin/agents/crew.git
 # renovate: datasource=gitlab-tags depName=yoanncolin/agents/crew
-crew_version: 0.26.0
+crew_version: 0.29.0
 crew_src: /usr/local/src/crew

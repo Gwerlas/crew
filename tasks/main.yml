@@ -34,5 +34,15 @@
   loop_control:
     label: "{{ item.key }}"
 
+# Installed, crew would then stop every command on them, the launch included.
+- name: Refuse a key crew_version no longer reads
+  ansible.builtin.assert:
+    that: not _crew_from_0_29 or _crew_retired_keys | length == 0
+    fail_msg: >-
+      {{ crew_config_dir }}/config.json: remove
+      {{ _crew_retired_keys | join(', ') }}, which crew {{ crew_version }}
+      refuses: crew's docs/upgrading.md says what replaces them.
+    quiet: true
+
 - name: Workers' side, steps 1 to 6 and 8
   ansible.builtin.import_tasks: workers.yml

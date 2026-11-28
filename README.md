@@ -26,8 +26,9 @@ to 6 and 8, at the crew release `crew_version` names:
 4. the shared directories, and the run files directory;
 5. the crew release, checked out root-owned, and the installed copy: both
    skills, their version file, your team's configuration, brief fragments and
-   helpers from `crew_config_dir`, and the GitLab scopes the workers hold a
-   token for;
+   helpers from `crew_config_dir`, the GitLab scopes the workers hold a token
+   for, and, from crew 0.29.0 on, the clone of the engineering handbook, which
+   `manager.py sources` makes under `clones/` in `crew_root`;
 6. the sudo rule that lets you, and you alone, run the launcher as the
    workers;
 7. step 7, the skills in your own session, is yours: the guide says how;
@@ -43,7 +44,13 @@ Run it again after every change to your `.crew` directory, and to upgrade crew:
 the skills it installs are exactly what the release holds, and the helpers what
 `crew_config_dir` holds, so a helper you removed is taken away from the
 workers. Upgrade your session's plugin to the same release: the launcher
-refuses a new run when the two differ.
+refuses a new run when the two differ. Run it again after a merge to the
+handbook too: the workers read the clone, which moves only when the role runs.
+
+The role refuses a configuration holding a key the release no longer reads,
+before it changes anything: from crew 0.29.0, `handbook_checkout`, and
+`snapshot_max_age_minutes` and `probe_model` in an account. Remove them, as
+crew's [upgrading guide][upgrading] says, then run the role again.
 
 Requirements
 ------------
@@ -127,6 +134,7 @@ Licence
 [crew]: https://gitlab.com/yoanncolin/agents/crew
 [project]: https://gitlab.com/yoanncolin/ansible/roles/crew
 [setting-up]: https://gitlab.com/yoanncolin/agents/crew/-/blob/main/docs/setting-up.md
+[upgrading]: https://gitlab.com/yoanncolin/agents/crew/-/blob/main/docs/upgrading.md
 [ansible.posix]: https://galaxy.ansible.com/ui/repo/published/ansible/posix/
 [community.general]: https://galaxy.ansible.com/ui/repo/published/community/general/
 [changelog]: https://gitlab.com/yoanncolin/ansible/roles/crew/-/blob/main/CHANGELOG.md

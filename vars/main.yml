@@ -19,6 +19,27 @@ _crew_runners: "{{ _crew_profiles.values() | map(attribute='runner', default='')
 _crew_claude: "{{ 'claude-code' in _crew_runners }}"
 _crew_kilo: "{{ 'kilo' in _crew_runners }}"
 
+# Whether crew_version has `manager.py sources` and refuses the keys below:
+# a release from 0.29.0 on, or a branch or commit, taken as newer than any
+# release.
+_crew_from_0_29: >-
+  {{ crew_version is not match('^[0-9]+\.[0-9]+\.[0-9]+$')
+     or crew_version is version('0.29.0', '>=') }}
+
+# The keys of the team's configuration that crew 0.29.0 stops every command
+# on, by their path in it.
+_crew_retired_keys: >-
+  {%- set ns = namespace(keys=[]) -%}
+  {%- if 'handbook_checkout' in _crew_team_config -%}
+  {%- set ns.keys = ns.keys + ['handbook_checkout'] -%}
+  {%- endif -%}
+  {%- for name, account in (_crew_team_config.accounts | default({})).items() -%}
+  {%- for key in ['snapshot_max_age_minutes', 'probe_model'] if key in account -%}
+  {%- set ns.keys = ns.keys + ['accounts.' + name + '.' + key] -%}
+  {%- endfor -%}
+  {%- endfor -%}
+  {{ ns.keys }}
+
 # Whether the workers' Claude Code and Kilo CLI are held at a version.
 _crew_claude_pinned: "{{ crew_claude_version != 'latest' }}"
 _crew_kilo_pinned: "{{ crew_kilo_version != 'latest' }}"
