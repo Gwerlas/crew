@@ -1,9 +1,0 @@
----
-minor_changes:
-  - >-
-    Install crew 0.29.0 by default, and from that release on run
-    ``manager.py sources`` at the end of every run, which clones the
-    engineering handbook under ``clones/`` in ``crew_root``; an older release
-    installs as before. The role refuses a configuration that still holds
-    ``handbook_checkout``, or ``snapshot_max_age_minutes`` or ``probe_model`` in
-    an account, before any change (`#5 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/5>`__).
