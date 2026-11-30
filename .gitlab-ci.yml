@@ -28,7 +28,7 @@ workflow:
 # At the root, ansible-lint also reads the changelog and the Markdown linter's
 # settings, which are YAML too.
 ansible-lint:
-  image: docker.io/gwerlas/ansible-lint:26.11.0
+  image: docker.io/gwerlas/ansible-lint:26.11.1
   rules:
     - *on-default-branch
     - changes:
@@ -51,7 +51,7 @@ ansible-lint:
 # root of a repository it stays silent about a variable the role forgot to
 # prefix.
 ansible-lint-installed:
-  image: docker.io/gwerlas/ansible-lint:26.11.0
+  image: docker.io/gwerlas/ansible-lint:26.11.1
   rules:
     - *on-default-branch
     - changes:
