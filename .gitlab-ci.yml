@@ -72,7 +72,7 @@ ansible-lint-installed:
 # .markdownlint.yaml.
 markdownlint:
   image:
-    name: docker.io/davidanson/markdownlint-cli2:v0.24.1
+    name: docker.io/davidanson/markdownlint-cli2:v0.24.2
     entrypoint: [""]
   rules:
     - *on-default-branch
