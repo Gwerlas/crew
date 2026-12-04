@@ -107,7 +107,7 @@ changelog:
 # `jobs/` holds job scripts only, and each one is linted. On every pipeline,
 # see `workflow:` above.
 shellcheck:
-  image: docker.io/koalaman/shellcheck-alpine:v0.11.0
+  image: docker.io/koalaman/shellcheck-alpine:v0.12.0
   script:
     - shellcheck jobs/*
 
