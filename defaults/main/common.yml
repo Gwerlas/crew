@@ -54,5 +54,5 @@ crew_root: /usr/local/libexec/crew
 # still installs, without the clones of the handbook and helpers.
 crew_repo: https://gitlab.com/yoanncolin/agents/crew.git
 # renovate: datasource=gitlab-tags depName=yoanncolin/agents/crew
-crew_version: 0.29.0
+crew_version: 0.30.0
 crew_src: /usr/local/src/crew
