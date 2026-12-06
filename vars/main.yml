@@ -26,6 +26,18 @@ _crew_from_0_29: >-
   {{ crew_version is not match('^[0-9]+\.[0-9]+\.[0-9]+$')
      or crew_version is version('0.29.0', '>=') }}
 
+# What the configuration's "helpers" key names, as a list: it holds a string
+# (a directory beside the configuration), an object (a git repository at a
+# ref), or a list of both. Absent, nothing.
+_crew_helpers_key: "{{ _crew_team_config.helpers | default(none) }}"
+_crew_helpers: >-
+  {{ [] if _crew_helpers_key is none
+     else _crew_helpers_key if _crew_helpers_key is sequence
+          and _crew_helpers_key is not string and _crew_helpers_key is not mapping
+     else [_crew_helpers_key] }}
+_crew_helpers_dirs: "{{ _crew_helpers | select('string') | list }}"
+_crew_helpers_repos: "{{ _crew_helpers | select('mapping') | list }}"
+
 # The keys of the team's configuration that crew 0.29.0 stops every command
 # on, by their path in it.
 _crew_retired_keys: >-

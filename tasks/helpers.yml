@@ -1,0 +1,30 @@
+---
+# One directory of the "helpers" key, _crew_helpers_dir. A helper removed from
+# crew_config_dir would stay granted: the installed directory is pruned. The
+# `exists` test reads the controller, where crew_config_dir is.
+
+- name: Copy the team helpers
+  ansible.builtin.copy:
+    src: "{{ crew_config_dir }}/{{ _crew_helpers_dir }}/"
+    dest: "{{ crew_root }}/{{ _crew_helpers_dir }}/"
+    owner: root
+    group: root
+    mode: u=rwX,go=rX
+    directory_mode: "0755"
+
+- name: Installed team helpers
+  ansible.builtin.find:
+    paths: "{{ crew_root }}/{{ _crew_helpers_dir }}"
+    file_type: any
+    recurse: true
+    hidden: true
+  register: _crew_helpers_installed
+
+- name: Remove the team helpers crew_config_dir no longer holds
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ _crew_helpers_installed.files | map(attribute='path') | list }}"
+  when: >-
+    (crew_config_dir + '/' + _crew_helpers_dir + '/'
+     + item | relpath(crew_root + '/' + _crew_helpers_dir)) is not exists

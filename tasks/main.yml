@@ -44,5 +44,37 @@
       refuses: crew's docs/upgrading.md says what replaces them.
     quiet: true
 
+# Before 0.29.0, worker.py reads one directory name, and has no
+# `manager.py sources` to clone a repository.
+- name: Refuse helpers crew_version cannot read
+  ansible.builtin.assert:
+    that: _crew_from_0_29 or _crew_helpers_key is none or _crew_helpers_key is string
+    fail_msg: >-
+      {{ crew_config_dir }}/config.json: helpers names a git repository or a
+      list, which needs crew 0.29.0 or later, not {{ crew_version }}
+    quiet: true
+
+- name: Refuse helpers that are neither a directory nor a repository
+  ansible.builtin.assert:
+    that: _crew_helpers_dirs | length + _crew_helpers_repos | length == _crew_helpers | length
+    fail_msg: >-
+      {{ crew_config_dir }}/config.json: helpers must be a directory name, a
+      git repository, or a list of them, not {{ _crew_helpers_key }}
+    quiet: true
+
+# worker.py reads a directory only beside the configuration; a name with a
+# slash would also have this copy, as root, write elsewhere.
+- name: Refuse helpers not beside the configuration
+  ansible.builtin.assert:
+    that:
+      - item | length > 0
+      - item == item | basename
+      - not item.startswith('.')
+    fail_msg: >-
+      {{ crew_config_dir }}/config.json: helpers must name a directory beside
+      it, not {{ item }}
+    quiet: true
+  loop: "{{ _crew_helpers_dirs }}"
+
 - name: Workers' side, steps 1 to 6 and 8
   ansible.builtin.import_tasks: workers.yml

@@ -47,6 +47,20 @@ workers. Upgrade your session's plugin to the same release: the launcher
 refuses a new run when the two differ. Run it again after a merge to the
 handbook too: the workers read the clone, which moves only when the role runs.
 
+The `helpers` key of your configuration takes three forms:
+
+- a directory name, beside `config.json`: the role copies it, and refuses a name
+  that holds a slash or starts with a dot;
+- an object naming a git repository at a `ref`: crew's `manager.py sources`
+  clones it. The object's keys are crew's, not the role's;
+- a list of directory names and objects.
+
+The last two need crew 0.29.0 or later: with an older `crew_version`, the role
+refuses them before any change.
+
+A branch a repository follows reaches the workers at the next run of the role,
+not before.
+
 The role refuses a configuration holding a key the release no longer reads,
 before it changes anything: from crew 0.29.0, `handbook_checkout`, and
 `snapshot_max_age_minutes` and `probe_model` in an account. Remove them, as
