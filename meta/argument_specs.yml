@@ -73,7 +73,9 @@ argument_specs:
         default: {}
         no_log: true
       crew_root:
-        description: Where the worker tooling is installed, root-owned.
+        description: >-
+          Where the worker tooling is installed, root-owned: the two skills,
+          and crew's package in src/ when the release holds one.
         type: path
         default: /usr/local/libexec/crew
       crew_repo:

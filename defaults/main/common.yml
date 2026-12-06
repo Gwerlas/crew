@@ -43,9 +43,10 @@ crew_runs_dir: /var/lib/crew-runs
 crew_gitlab_tokens: {}
 
 # Where the worker tooling is installed, root-owned: the two skills'
-# directories, and the team's configuration beside them. Its crew-member/run
-# is the only command crew_owner may run as crew_user; the configuration's
-# crew.launcher must name it.
+# directories, crew's package in src/ when the release holds one, and the
+# team's configuration beside them. Its crew-member/run is the only command
+# crew_owner may run as crew_user; the configuration's crew.launcher must name
+# it.
 crew_root: /usr/local/libexec/crew
 
 # The crew release the tooling under crew_root comes from, and where it is

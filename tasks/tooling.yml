@@ -1,8 +1,9 @@
 ---
 # The worker tooling the launcher runs, root-owned: a copy the workers could
-# write would let them change what they run under. The skills come from the
-# published crew at crew_version, the team's configuration, briefs and helpers
-# from crew_config_dir on the controller.
+# write would let them change what they run under. The skills and crew's
+# package (src/, when the release holds one) come from the published crew at
+# crew_version, the team's configuration, briefs and helpers from
+# crew_config_dir on the controller.
 
 # Each profile names its brief fragment. Each key is the brief's path in the
 # configuration (profiles.dev.brief), which the assert below prints when it
@@ -73,22 +74,44 @@
 
 # A dry run does not check crew_version out, so it cannot copy from a
 # checkout that is missing or at another version. The skills' directories
-# whole, as crew's guide copies them.
-- name: Skills of the worker tooling
+# whole, as crew's guide copies them, and, from a release that holds it,
+# crew's package in src/ beside them: the scripts import it from there. The
+# release is asked, not its number, since a branch or a commit may hold it too.
+- name: Skills and package of the worker tooling
   when: not (ansible_check_mode and _crew_checkout is changed)
   block:
-    - name: Copy both skills
+    - name: Package of the published crew
+      ansible.builtin.stat:
+        path: "{{ crew_src }}/src/crew"
+      register: _crew_package
+
+    # base is where the directory sits in the checkout, name its place both in
+    # the checkout and in crew_root.
+    - name: Directories the release installs
+      ansible.builtin.set_fact:
+        _crew_trees: >-
+          {{ [{'name': 'crew-manager', 'base': crew_src ~ '/skills'},
+              {'name': 'crew-member', 'base': crew_src ~ '/skills'}]
+             + ([{'name': 'src', 'base': crew_src}] if _crew_package.stat.isdir | default(false) else []) }}
+
+    - name: Copy both skills and the package
       ansible.builtin.copy:
-        src: "{{ crew_src }}/skills/{{ item }}"
+        src: "{{ item.base }}/{{ item.name }}"
         remote_src: true
         dest: "{{ crew_root }}/"
         owner: root
         group: root
         mode: preserve
         directory_mode: "0755"
-      loop:
-        - crew-manager
-        - crew-member
+      loop: "{{ _crew_trees }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Remove a package the release no longer holds
+      ansible.builtin.file:
+        path: "{{ crew_root }}/src"
+        state: absent
+      when: not _crew_package.stat.isdir | default(false)
 
     # The installed copy's version: the launcher refuses a new run whose run
     # file names another one.
@@ -102,27 +125,29 @@
         mode: "0644"
 
     # What is installed is exactly what the release holds: a file a release
-    # dropped would otherwise stay, and be run.
+    # dropped would otherwise stay, and be run. The release's paths are made
+    # relative to each tree's base, since the trees sit in different places in
+    # the checkout and all in crew_root.
     - name: Files of the release
       ansible.builtin.find:
-        paths: "{{ crew_src }}/skills/{{ item }}"
+        paths: "{{ item.base }}/{{ item.name }}"
         file_type: any
         recurse: true
         hidden: true
-      loop:
-        - crew-manager
-        - crew-member
+      loop: "{{ _crew_trees }}"
+      loop_control:
+        label: "{{ item.name }}"
       register: _crew_release_files
 
-    - name: Files of the installed skills
+    - name: Files of the installed skills and package
       ansible.builtin.find:
-        paths: "{{ crew_root }}/{{ item }}"
+        paths: "{{ crew_root }}/{{ item.name }}"
         file_type: any
         recurse: true
         hidden: true
-      loop:
-        - crew-manager
-        - crew-member
+      loop: "{{ _crew_trees }}"
+      loop_control:
+        label: "{{ item.name }}"
       register: _crew_installed_files
 
     - name: Remove what the release no longer holds
@@ -130,10 +155,14 @@
         path: "{{ crew_root }}/{{ item }}"
         state: absent
       loop: >-
+        {%- set ns = namespace(held=[]) -%}
+        {%- for tree in _crew_release_files.results -%}
+        {%- for file in tree.files -%}
+        {%- set ns.held = ns.held + [file.path | relpath(tree.item.base)] -%}
+        {%- endfor -%}
+        {%- endfor -%}
         {{ _crew_installed_files.results | map(attribute='files') | flatten
-           | map(attribute='path') | map('relpath', crew_root)
-           | difference(_crew_release_files.results | map(attribute='files') | flatten
-                        | map(attribute='path') | map('relpath', crew_src + '/skills')) }}
+           | map(attribute='path') | map('relpath', crew_root) | difference(ns.held) }}
 
 # Beside the skills, config.json tells their scripts they are the installed
 # copy, which reads that file alone. With it, the brief fragment of each
