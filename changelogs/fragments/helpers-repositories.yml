@@ -1,8 +1,0 @@
----
-minor_changes:
-  - >-
-    Accept ``helpers`` in the team's configuration as a directory name, an
-    object naming a git repository, or a list of them. The role copies each
-    directory and leaves the repositories to ``manager.py sources``. It
-    refuses a repository or a list before any change when ``crew_version`` is
-    older than 0.29.0 (`#4 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/4>`__).
