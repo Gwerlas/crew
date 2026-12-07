@@ -44,3 +44,17 @@ releases:
       - helpers-repositories.yml
       - release-0.3.0.yml
     release_date: '2026-12-06'
+  0.4.0:
+    changes:
+      minor_changes:
+        - Install the ``src/`` directory of the crew release beside the skills in
+          ``crew_root``, root-owned, when the release holds ``src/crew/``, which its
+          scripts import. The role prunes from it what the release no longer holds,
+          and leaves no ``src/`` for a release without it (`#9 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/9>`__).
+      release_summary: Installs crew 0.32.0 by default, with the ``src/`` directory
+        of its release beside the skills, which crew's scripts import from that release
+        on.
+    fragments:
+      - crew-package.yml
+      - release-0.4.0.yml
+    release_date: '2026-12-07'

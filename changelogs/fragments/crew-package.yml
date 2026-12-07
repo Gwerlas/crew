@@ -1,8 +1,0 @@
----
-minor_changes:
-  - >-
-    Install the ``src/`` directory of the crew release beside the skills in
-    ``crew_root``, root-owned, when the release holds ``src/crew/``, which its
-    scripts import. The role prunes from it what the release no longer holds,
-    and leaves no ``src/`` for a release without it
-    (`#9 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/9>`__).
