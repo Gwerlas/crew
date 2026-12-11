@@ -58,3 +58,15 @@ releases:
       - crew-package.yml
       - release-0.4.0.yml
     release_date: '2026-12-07'
+  0.5.0:
+    changes:
+      minor_changes:
+        - "Let the workers' Kilo reach Kilo's own gateway when a profile on ``kilo``\
+          \ names one of its models (``kilo/\u2026``, such as ``kilo/kilo-auto/free``),\
+          \ beside the local Ollama."
+      release_summary: Lets the workers' Kilo reach Kilo's own gateway, for a profile
+        that names one of its models.
+    fragments:
+      - kilo-gateway.yml
+      - release-0.5.0.yml
+    release_date: '2026-12-11'

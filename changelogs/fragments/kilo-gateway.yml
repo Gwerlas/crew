@@ -1,6 +1,0 @@
----
-minor_changes:
-  - >-
-    Let the workers' Kilo reach Kilo's own gateway when a profile on ``kilo``
-    names one of its models (``kilo/…``, such as ``kilo/kilo-auto/free``),
-    beside the local Ollama.
