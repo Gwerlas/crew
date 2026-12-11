@@ -66,8 +66,9 @@
 # Kilo's global configuration. autoupdate false, with a pinned version, stops
 # the notice of a newer minor, and the patch upgrade Kilo runs at start should
 # it ever find an install method it knows.
-# enabled_providers keeps out every provider but the local one, Kilo's own
-# gateway included: no run can spend an account by accident.
+# enabled_providers keeps out every provider but the local one, and Kilo's own
+# gateway when a profile names one of its models: no login, no account spent
+# (see the README).
 - name: Kilo configuration of the workers
   ansible.builtin.copy:
     dest: "{{ _crew_home }}/.config/kilo/kilo.json"
@@ -81,7 +82,7 @@
          | combine({'autoupdate': false} if _crew_kilo_pinned | bool else {})
          | combine({
              'model': 'ollama/' + crew_kilo_model,
-             'enabled_providers': ['ollama'],
+             'enabled_providers': ['ollama'] + (['kilo'] if _crew_kilo_gateway | bool else []),
              'provider': {'ollama': {
                'options': {'baseURL': crew_kilo_ollama_url},
                'models': {crew_kilo_model: {

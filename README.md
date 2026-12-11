@@ -20,8 +20,15 @@ to 6 and 8, at the crew release `crew_version` names:
    and your home closed to it (mode `0750`, its group not one the workers are
    in);
 2. the runners your profiles name in your configuration: Claude Code for the
-   workers, and their token, when a profile runs on `claude-code`; the Kilo
-   CLI, configured on a local Ollama, when one runs on `kilo`;
+   workers, and their token, when a profile runs on `claude-code`; the Kilo CLI,
+   configured on a local Ollama, when one runs on `kilo`. When such a profile
+   names a model of Kilo's own gateway (`kilo/kilo-auto/free`), the role lets
+   Kilo reach the gateway too. It does so without a login, where the gateway
+   answers only its free models (Kilo CLI 7.8.40), as long as the workers' Kilo
+   is never logged in (`kilo auth login`). The upstream hosts of those models
+   may log what a run sends them and train on it, as the gateway's
+   [catalogue](https://api.kilo.ai/api/gateway/models) says: keep such a profile
+   to public projects;
 3. the workers' GitLab tokens and git credential stores;
 4. the shared directories, and the run files directory;
 5. the crew release, checked out root-owned, and the installed copy: both

@@ -19,6 +19,15 @@ _crew_runners: "{{ _crew_profiles.values() | map(attribute='runner', default='')
 _crew_claude: "{{ 'claude-code' in _crew_runners }}"
 _crew_kilo: "{{ 'kilo' in _crew_runners }}"
 
+# Whether a profile on kilo names a model of Kilo's own gateway (`kilo/…`,
+# such as `kilo/kilo-auto/free`): the workers' Kilo then lets that provider
+# through beside the local one.
+_crew_kilo_gateway: >-
+  {{ _crew_profiles.values() | selectattr('runner', 'defined')
+     | selectattr('runner', 'equalto', 'kilo')
+     | map(attribute='model', default='') | select('match', 'kilo/')
+     | list | length > 0 }}
+
 # Whether crew_version has `manager.py sources` and refuses the keys below:
 # a release from 0.29.0 on, or a branch or commit, taken as newer than any
 # release.
