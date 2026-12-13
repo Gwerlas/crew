@@ -32,10 +32,12 @@ to 6 and 8, at the crew release `crew_version` names:
 3. the workers' GitLab tokens and git credential stores;
 4. the shared directories, and the run files directory;
 5. the crew release, checked out root-owned, and the installed copy: both
-   skills, `src/` (crew's package, from the releases that hold one), their
+   skills, crew's package in `src/` and its agents in `agents/`, each from the
+   releases that hold it (for `agents/`, from crew 0.31.0 on, though crew's
+   guide copies it only in its releases after 0.35.0), the installed copy's
    version file, your team's configuration, brief fragments and helpers from
-   `crew_config_dir`, the GitLab scopes the workers hold a token for, and,
-   from crew 0.29.0 on, the clone of the engineering handbook, which
+   `crew_config_dir`, the GitLab scopes the workers hold a token for, and, from
+   crew 0.29.0 on, the clone of the engineering handbook, which
    `manager.py sources` makes under `clones/` in `crew_root`;
 6. the sudo rule that lets you, and you alone, run the launcher as the
    workers;
@@ -49,11 +51,12 @@ over one the workers already hold: putting the first one back would hand them
 a revoked token.
 
 Run it again after every change to your `.crew` directory, and to upgrade crew:
-the skills and `src/` it installs are exactly what the release holds, and the
-helpers what `crew_config_dir` holds, so a helper you removed is taken away from
-the workers. Upgrade your session's plugin to the same release: the launcher
-refuses a new run when the two differ. Run it again after a merge to the
-handbook too: the workers read the clone, which moves only when the role runs.
+the skills, `src/` and `agents/` it installs are exactly what the release holds,
+and the helpers what `crew_config_dir` holds, so a helper you removed is taken
+away from the workers. Upgrade your session's plugin to the same release: the
+launcher refuses a new run when the two differ. Run it again after a merge to
+the handbook too: the workers read the clone, which moves only when the role
+runs.
 
 The `helpers` key of your configuration takes three forms:
 

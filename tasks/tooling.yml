@@ -1,9 +1,10 @@
 ---
 # The worker tooling the launcher runs, root-owned: a copy the workers could
-# write would let them change what they run under. The skills and crew's
-# package (src/, when the release holds one) come from the published crew at
-# crew_version, the team's configuration, briefs and helpers from
-# crew_config_dir on the controller.
+# write would let them change what they run under. The skills, crew's package
+# (src/) and its agents (agents/) come from the published crew at crew_version,
+# the last two when the release holds them.
+# The team's configuration, briefs and helpers come from crew_config_dir on the
+# controller.
 
 # Each profile names its brief fragment. Each key is the brief's path in the
 # configuration (profiles.dev.brief), which the assert below prints when it
@@ -75,15 +76,23 @@
 # A dry run does not check crew_version out, so it cannot copy from a
 # checkout that is missing or at another version. The skills' directories
 # whole, as crew's guide copies them, and, from a release that holds it,
-# crew's package in src/ beside them: the scripts import it from there. The
-# release is asked, not its number, since a branch or a commit may hold it too.
-- name: Skills and package of the worker tooling
+# crew's package in src/ beside them: the scripts import it from there. Its
+# agents in agents/ too: a team that links the installed copy into its session
+# needs the reviewer agent there (the README says from which release, and
+# yoanncolin/agents/crew#143 why). The release is asked, not its number, since a
+# branch or a commit may hold them too.
+- name: Skills, package and agents of the worker tooling
   when: not (ansible_check_mode and _crew_checkout is changed)
   block:
     - name: Package of the published crew
       ansible.builtin.stat:
         path: "{{ crew_src }}/src/crew"
       register: _crew_package
+
+    - name: Agents of the published crew
+      ansible.builtin.stat:
+        path: "{{ crew_src }}/agents"
+      register: _crew_agents
 
     # base is where the directory sits in the checkout, name its place both in
     # the checkout and in crew_root.
@@ -92,9 +101,10 @@
         _crew_trees: >-
           {{ [{'name': 'crew-manager', 'base': crew_src ~ '/skills'},
               {'name': 'crew-member', 'base': crew_src ~ '/skills'}]
-             + ([{'name': 'src', 'base': crew_src}] if _crew_package.stat.isdir | default(false) else []) }}
+             + ([{'name': 'src', 'base': crew_src}] if _crew_package.stat.isdir | default(false) else [])
+             + ([{'name': 'agents', 'base': crew_src}] if _crew_agents.stat.isdir | default(false) else []) }}
 
-    - name: Copy both skills and the package
+    - name: Copy the skills, the package and the agents
       ansible.builtin.copy:
         src: "{{ item.base }}/{{ item.name }}"
         remote_src: true
@@ -112,6 +122,12 @@
         path: "{{ crew_root }}/src"
         state: absent
       when: not _crew_package.stat.isdir | default(false)
+
+    - name: Remove agents the release no longer holds
+      ansible.builtin.file:
+        path: "{{ crew_root }}/agents"
+        state: absent
+      when: not _crew_agents.stat.isdir | default(false)
 
     # The installed copy's version: the launcher refuses a new run whose run
     # file names another one.
@@ -139,7 +155,7 @@
         label: "{{ item.name }}"
       register: _crew_release_files
 
-    - name: Files of the installed skills and package
+    - name: Files of the installed skills, package and agents
       ansible.builtin.find:
         paths: "{{ crew_root }}/{{ item.name }}"
         file_type: any

@@ -75,7 +75,8 @@ argument_specs:
       crew_root:
         description: >-
           Where the worker tooling is installed, root-owned: the two skills,
-          and crew's package in src/ when the release holds one.
+          crew's package in src/ and its agents in agents/ when the release
+          holds them.
         type: path
         default: /usr/local/libexec/crew
       crew_repo:

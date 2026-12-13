@@ -1,0 +1,7 @@
+---
+minor_changes:
+  - >-
+    Install the ``agents/`` directory of the crew release beside the skills in
+    ``crew_root``, root-owned, when the release holds it (crew 0.31.0 and
+    later). The files a release no longer holds are removed, and a release
+    without ``agents/`` leaves none (`#10 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/10>`__).
