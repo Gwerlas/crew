@@ -70,3 +70,16 @@ releases:
       - kilo-gateway.yml
       - release-0.5.0.yml
     release_date: '2026-12-11'
+  0.6.0:
+    changes:
+      minor_changes:
+        - Install the ``agents/`` directory of the crew release beside the skills
+          in ``crew_root``, root-owned, when the release holds it (crew 0.31.0 and
+          later). The files a release no longer holds are removed, and a release without
+          ``agents/`` leaves none (`#10 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/10>`__).
+      release_summary: Installs the agents of the crew release beside its skills,
+        so that a session that links the installed copy finds the reviewer agent.
+    fragments:
+      - crew-agents.yml
+      - release-0.6.0.yml
+    release_date: '2026-12-13'
