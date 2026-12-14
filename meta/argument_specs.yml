@@ -14,7 +14,7 @@ argument_specs:
         type: str
         default: crew
       crew_group:
-        description: The group the owner and the workers share.
+        description: The group the owner, the manager and the workers share.
         type: str
         default: developers
       crew_groups:
@@ -23,9 +23,13 @@ argument_specs:
         elements: str
         default: ["{{ crew_group }}"]
       crew_owner:
-        description: The person the workers work for, the only one allowed to launch them.
+        description: The person the workers work for.
         type: str
         default: "{{ ansible_facts.user_id }}"
+      crew_manager:
+        description: The user who launches the workers, crew_owner by default; it gets the sudo rule, a place in crew_group, and the run files directory.
+        type: str
+        default: "{{ crew_owner }}"
       crew_owner_home_group:
         description: The group of the owner's home, set to mode 0750; never a group the workers are in.
         type: str
@@ -35,7 +39,7 @@ argument_specs:
         type: path
         default: /var/lib/crew
       crew_runs_dir:
-        description: Where the owner writes the run files; crew.runs in the configuration.
+        description: Where the manager writes the run files; crew.runs in the configuration.
         type: path
         default: /var/lib/crew-runs
       crew_claude_version:

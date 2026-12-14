@@ -3,8 +3,8 @@
 # owner's files, tokens and ~/.claude.
 crew_user: crew
 
-# The group the owner and the workers share: the shared directories belong to
-# it. Not a group anyone else is in.
+# The group the owner, the manager and the workers share: the shared directories
+# belong to it. Not a group anyone else is in.
 crew_group: developers
 
 # The workers' supplementary groups, and no others. Add kvm, for instance, for
@@ -12,9 +12,16 @@ crew_group: developers
 crew_groups:
   - "{{ crew_group }}"
 
-# The person the workers work for: in crew_group, and the only one allowed to
-# launch them. Read from the facts, so it is whoever runs the play.
+# The person the workers work for: in crew_group. Read from the facts, so it
+# is whoever runs the play.
 crew_owner: "{{ ansible_facts.user_id }}"
+
+# The user who launches the workers: the sudo rule that runs the launcher as
+# crew_user, a place in crew_group, and crew_runs_dir and what it holds. A
+# user of the host, not root or crew_user; crew_owner by default, so a team
+# whose manager is the owner is unchanged. The role makes no user and leaves its
+# home alone; a former manager keeps its place in crew_group.
+crew_manager: "{{ crew_owner }}"
 
 # The group of crew_owner's home, which the role sets to mode 0750. Its members
 # keep reading what the home leaves open to them; it must not be a group of
@@ -23,11 +30,11 @@ crew_owner: "{{ ansible_facts.user_id }}"
 crew_owner_home_group: ""
 
 # What a worker hands over (its merge request description, its cold read) and
-# its logs, readable and writable by crew_owner and crew_user. Must match
-# crew.shared in the team's configuration.
+# its logs, readable and writable by crew_owner, crew_manager and crew_user.
+# Must match crew.shared in the team's configuration.
 crew_shared_dir: /var/lib/crew
 
-# The run files the owner writes for the launcher, read-only for crew_user.
+# The run files the manager writes for the launcher, read-only for crew_user.
 # Must match crew.runs in the team's configuration.
 crew_runs_dir: /var/lib/crew-runs
 
@@ -45,7 +52,7 @@ crew_gitlab_tokens: {}
 # Where the worker tooling is installed, root-owned: the two skills'
 # directories, crew's package in src/ and its agents in agents/ when the release
 # holds them, and the team's configuration beside them. Its crew-member/run is
-# the only command crew_owner may run as crew_user; the configuration's
+# the only command crew_manager may run as crew_user; the configuration's
 # crew.launcher must name it.
 crew_root: /usr/local/libexec/crew
 

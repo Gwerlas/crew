@@ -16,9 +16,9 @@ What it does
 The role does what crew's [setting-up guide][setting-up] does by hand, steps 1
 to 6 and 8, at the crew release `crew_version` names:
 
-1. the workers' user, its group shared with you, its lingering user manager,
-   and your home closed to it (mode `0750`, its group not one the workers are
-   in);
+1. the workers' user, its group shared with you and the manager, its lingering
+   user manager, and your home closed to it (mode `0750`, its group not one the
+   workers are in);
 2. the runners your profiles name in your configuration: Claude Code for the
    workers, and their token, when a profile runs on `claude-code`; the Kilo CLI,
    configured on a local Ollama, when one runs on `kilo`. When such a profile
@@ -39,7 +39,7 @@ to 6 and 8, at the crew release `crew_version` names:
    `crew_config_dir`, the GitLab scopes the workers hold a token for, and, from
    crew 0.29.0 on, the clone of the engineering handbook, which
    `manager.py sources` makes under `clones/` in `crew_root`;
-6. the sudo rule that lets you, and you alone, run the launcher as the
+6. the sudo rule that lets the manager, and no one else, run the launcher as the
    workers;
 7. step 7, the skills in your own session, is yours: the guide says how;
 8. the daily renewal of the GitLab tokens, a timer of the workers' user
@@ -89,8 +89,12 @@ Requirements
 - become: every task runs as root.
 
 The play runs as you, the owner, with become on the role: `crew_owner` is read
-from the facts, and a play run as root would make root the owner, which the
-role refuses.
+from the facts, and a play run as root would make root the owner, which the role
+refuses. The one who launches the workers is `crew_manager`, `crew_owner` by
+default; set it to let a manager of its own launch, the owner keeping the home
+sharing and the Claude token. The manager must already be a user of the host:
+the role makes none and leaves its home alone. A former manager keeps its place
+in `crew_group`; take it out by hand.
 
 Supported platforms: Debian 12 and 13, and Gentoo.
 

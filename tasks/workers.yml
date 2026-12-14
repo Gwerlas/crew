@@ -26,6 +26,31 @@
       work for, not with sudo, or set crew_owner.
     quiet: true
 
+# crew_manager is the user who launches the workers: the role gives it the
+# sudo rule, a place in crew_group, and the run files directory. It is not
+# created here, as the workers' user is, so it must already be a user of the
+# host.
+- name: Account of the manager
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ crew_manager }}"
+    fail_key: false
+
+- name: Refuse a manager the role cannot grant to
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.getent_passwd.get(crew_manager) is truthy
+      - crew_manager not in ['root', crew_user]
+    fail_msg: >-
+      crew_manager is {{ crew_manager }}: it must be a user of the host, and
+      not root or {{ crew_user }}.
+    quiet: true
+
+# The owner's lookup below replaces the facts of this one.
+- name: Primary group of the manager
+  ansible.builtin.set_fact:
+    _crew_manager_gid: "{{ ansible_facts.getent_passwd[crew_manager][2] }}"
+
 # Step 1.
 - name: Group the owner and the workers share
   ansible.builtin.group:
@@ -49,13 +74,16 @@
     state: directory
     mode: "0700"
 
-# Takes effect at the owner's next login.
-- name: Let the owner work with the workers
+# Takes effect at their next login.
+- name: Let the owner and the manager work with the workers
   ansible.builtin.user:
-    name: "{{ crew_owner }}"
+    name: "{{ item }}"
     groups: "{{ crew_group }}"
     append: true
-  # A dry run cannot add the owner to a group it has not made.
+  loop: "{{ [crew_owner, crew_manager] | unique }}"
+  loop_control:
+    label: "{{ item }}"
+  # A dry run cannot add a user to a group it has not made.
   when: not (ansible_check_mode and _crew_shared_group is changed)
 
 # Keeps the user manager up with nobody logged in as the workers: every
@@ -220,26 +248,40 @@
     - "{{ crew_shared_dir }}/scratch"
 
 # The run files are the launcher's specification (model, branch, worktree,
-# what a worker may read): the owner writes them, the workers only read. Not
+# what a worker may read): the manager writes them, the workers only read. Not
 # under crew_shared_dir, where the workers could rename the directory and make
 # one of their own in its place.
 - name: Run files of the workers
   ansible.builtin.file:
     path: "{{ crew_runs_dir }}"
     state: directory
-    owner: "{{ crew_owner }}"
-    group: "{{ ansible_facts.getent_passwd[crew_owner][2] }}"
+    owner: "{{ crew_manager }}"
+    group: "{{ _crew_manager_gid }}"
     mode: "0755"
+
+# crew_runs_dir holds the run files, done/ and the .lock, which only the manager
+# can write; the workers only read. A switch of crew_manager leaves them owned
+# by the old manager: hand them to the new one. The manager can put links there,
+# so a link is changed itself, never its target, which root would hand over too.
+- name: Hand the run files to the manager
+  ansible.builtin.file:
+    path: "{{ crew_runs_dir }}"
+    state: directory
+    recurse: true
+    follow: false
+    owner: "{{ crew_manager }}"
+    group: "{{ _crew_manager_gid }}"
 
 # Step 5.
 - name: Worker tooling
   ansible.builtin.include_tasks: tooling.yml
 
-# Step 6.
-- name: Let the owner launch the workers, and nothing else as them
+# Step 6. The rule is the one file /etc/sudoers.d/crew, rewritten whole: naming
+# the manager takes it from an owner who is not the manager.
+- name: Let the manager launch the workers, and nothing else as them
   community.general.sudoers:
     name: crew
-    user: "{{ crew_owner }}"
+    user: "{{ crew_manager }}"
     runas: "{{ crew_user }}"
     commands: "{{ _crew_launcher }}"
 

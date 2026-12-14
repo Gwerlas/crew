@@ -1,0 +1,13 @@
+---
+minor_changes:
+  - >-
+    ``crew_manager``, ``crew_owner`` by default, names the user who launches
+    the workers: the sudo rule that runs the launcher as ``crew_user``, a
+    place in ``crew_group``, and ``crew_runs_dir`` and what it holds.
+    ``crew_owner`` keeps the home sharing and the Claude token, and loses the
+    rule when it is not the manager. The role refuses a ``crew_manager`` that
+    is root, ``crew_user`` or no user of the host, as it does for
+    ``crew_owner``. A change of ``crew_manager`` hands ``crew_runs_dir``
+    and what it holds to the new manager; the former one keeps its place in
+    ``crew_group``
+    (`#12 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/12>`__).
