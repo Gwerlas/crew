@@ -61,7 +61,9 @@ runs.
 The `helpers` key of your configuration takes three forms:
 
 - a directory name, beside `config.json`: the role copies it, and refuses a name
-  that holds a slash or starts with a dot;
+  that holds a slash or starts with a dot. A file the source's owner can execute
+  is installed with mode 0755, any other with 0644, owned by root. A link is
+  installed as its target is, and a link that points nowhere stops the run;
 - an object naming a git repository at a `ref`: crew's `manager.py sources`
   clones it. The object's keys are crew's, not the role's;
 - a list of directory names and objects.
