@@ -1,8 +1,0 @@
----
-bugfixes:
-  - >-
-    A team helper new to ``crew_config_dir`` is installed with its execute
-    bit when the source has it, instead of without, which made crew refuse
-    every worker launch. A helper installed before is brought to the same
-    mode, and no helper is writable by group or others
-    (`#8 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/8>`__).

@@ -100,3 +100,21 @@ releases:
       - crew-manager.yml
       - release-0.7.0.yml
     release_date: '2026-12-14'
+  0.8.0:
+    changes:
+      bugfixes:
+        - A team helper new to ``crew_config_dir`` is installed with its execute bit
+          when the source's owner can execute it, instead of without, which made crew
+          refuse every worker launch. A helper installed before is brought to the
+          same mode, and no helper is writable by group or others. A link is installed
+          as its target, and a link that points nowhere now stops the run, naming
+          it (`#8 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/8>`__).
+      minor_changes:
+        - '``crew_version`` defaults to 0.40.0, from 0.36.0.'
+      release_summary: A team helper new to ``crew_config_dir`` keeps its execute
+        bit, so adding one no longer stops every worker launch, and the role installs
+        crew 0.40.0 by default.
+    fragments:
+      - helpers-mode.yml
+      - release-0.8.0.yml
+    release_date: '2026-12-23'
