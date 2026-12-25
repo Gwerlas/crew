@@ -118,3 +118,21 @@ releases:
       - helpers-mode.yml
       - release-0.8.0.yml
     release_date: '2026-12-23'
+  0.8.1:
+    changes:
+      bugfixes:
+        - Install the brief fragments that ``roles`` names, beside those of ``profiles``,
+          and accept a configuration with no ``profiles``, optional since crew 0.51.0.
+          A brief named only under ``roles`` was never copied to ``crew_root``.
+        - Install the runners of the models of crew's seed whose provider an account's
+          ``providers`` lists, beside those of ``profiles``. A team whose accounts
+          list ``anthropic`` now gets Claude Code and needs ``crew_claude_token``,
+          whatever its profiles. One whose accounts list ``ollama`` or ``kilo-gateway``
+          gets the Kilo CLI and needs npm on the workers' ``PATH``.
+      release_summary: The role installs the brief fragments a team names under ``roles``,
+        and the runners its accounts' providers call for, as crew 0.51.0 lets a team
+        configure them; a configuration with no ``profiles`` is accepted.
+    fragments:
+      - release-0.8.1.yml
+      - roles-briefs-runners.yml
+    release_date: '2026-12-25'

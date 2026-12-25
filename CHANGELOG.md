@@ -2,36 +2,53 @@
 
 **Topics**
 
-- <a href="#v0-8-0">v0\.8\.0</a>
+- <a href="#v0-8-1">v0\.8\.1</a>
     - <a href="#release-summary">Release Summary</a>
-    - <a href="#minor-changes">Minor Changes</a>
     - <a href="#bugfixes">Bugfixes</a>
-- <a href="#v0-7-0">v0\.7\.0</a>
+- <a href="#v0-8-0">v0\.8\.0</a>
     - <a href="#release-summary-1">Release Summary</a>
+    - <a href="#minor-changes">Minor Changes</a>
+    - <a href="#bugfixes-1">Bugfixes</a>
+- <a href="#v0-7-0">v0\.7\.0</a>
+    - <a href="#release-summary-2">Release Summary</a>
     - <a href="#minor-changes-1">Minor Changes</a>
 - <a href="#v0-6-0">v0\.6\.0</a>
-    - <a href="#release-summary-2">Release Summary</a>
+    - <a href="#release-summary-3">Release Summary</a>
     - <a href="#minor-changes-2">Minor Changes</a>
 - <a href="#v0-5-0">v0\.5\.0</a>
-    - <a href="#release-summary-3">Release Summary</a>
+    - <a href="#release-summary-4">Release Summary</a>
     - <a href="#minor-changes-3">Minor Changes</a>
 - <a href="#v0-4-0">v0\.4\.0</a>
-    - <a href="#release-summary-4">Release Summary</a>
+    - <a href="#release-summary-5">Release Summary</a>
     - <a href="#minor-changes-4">Minor Changes</a>
 - <a href="#v0-3-0">v0\.3\.0</a>
-    - <a href="#release-summary-5">Release Summary</a>
+    - <a href="#release-summary-6">Release Summary</a>
     - <a href="#minor-changes-5">Minor Changes</a>
 - <a href="#v0-2-0">v0\.2\.0</a>
-    - <a href="#release-summary-6">Release Summary</a>
+    - <a href="#release-summary-7">Release Summary</a>
     - <a href="#minor-changes-6">Minor Changes</a>
 - <a href="#v0-1-0">v0\.1\.0</a>
-    - <a href="#release-summary-7">Release Summary</a>
+    - <a href="#release-summary-8">Release Summary</a>
     - <a href="#minor-changes-7">Minor Changes</a>
+
+<a id="v0-8-1"></a>
+## v0\.8\.1
+
+<a id="release-summary"></a>
+### Release Summary
+
+The role installs the brief fragments a team names under <code>roles</code>\, and the runners its accounts\' providers call for\, as crew 0\.51\.0 lets a team configure them\; a configuration with no <code>profiles</code> is accepted\.
+
+<a id="bugfixes"></a>
+### Bugfixes
+
+* Install the brief fragments that <code>roles</code> names\, beside those of <code>profiles</code>\, and accept a configuration with no <code>profiles</code>\, optional since crew 0\.51\.0\. A brief named only under <code>roles</code> was never copied to <code>crew\_root</code>\.
+* Install the runners of the models of crew\'s seed whose provider an account\'s <code>providers</code> lists\, beside those of <code>profiles</code>\. A team whose accounts list <code>anthropic</code> now gets Claude Code and needs <code>crew\_claude\_token</code>\, whatever its profiles\. One whose accounts list <code>ollama</code> or <code>kilo\-gateway</code> gets the Kilo CLI and needs npm on the workers\' <code>PATH</code>\.
 
 <a id="v0-8-0"></a>
 ## v0\.8\.0
 
-<a id="release-summary"></a>
+<a id="release-summary-1"></a>
 ### Release Summary
 
 A team helper new to <code>crew\_config\_dir</code> keeps its execute bit\, so adding one no longer stops every worker launch\, and the role installs crew 0\.40\.0 by default\.
@@ -41,7 +58,7 @@ A team helper new to <code>crew\_config\_dir</code> keeps its execute bit\, so a
 
 * <code>crew\_version</code> defaults to 0\.40\.0\, from 0\.36\.0\.
 
-<a id="bugfixes"></a>
+<a id="bugfixes-1"></a>
 ### Bugfixes
 
 * A team helper new to <code>crew\_config\_dir</code> is installed with its execute bit when the source\'s owner can execute it\, instead of without\, which made crew refuse every worker launch\. A helper installed before is brought to the same mode\, and no helper is writable by group or others\. A link is installed as its target\, and a link that points nowhere now stops the run\, naming it \([\#8](https\://gitlab\.com/yoanncolin/ansible/roles/crew/\-/issues/8)\)\.
@@ -49,7 +66,7 @@ A team helper new to <code>crew\_config\_dir</code> keeps its execute bit\, so a
 <a id="v0-7-0"></a>
 ## v0\.7\.0
 
-<a id="release-summary-1"></a>
+<a id="release-summary-2"></a>
 ### Release Summary
 
 Lets a manager with a Unix user of its own launch the workers \(<code>crew\_manager</code>\)\, and installs crew 0\.36\.0 by default\.
@@ -62,7 +79,7 @@ Lets a manager with a Unix user of its own launch the workers \(<code>crew\_mana
 <a id="v0-6-0"></a>
 ## v0\.6\.0
 
-<a id="release-summary-2"></a>
+<a id="release-summary-3"></a>
 ### Release Summary
 
 Installs the agents of the crew release beside its skills\, so that a session that links the installed copy finds the reviewer agent\.
@@ -75,7 +92,7 @@ Installs the agents of the crew release beside its skills\, so that a session th
 <a id="v0-5-0"></a>
 ## v0\.5\.0
 
-<a id="release-summary-3"></a>
+<a id="release-summary-4"></a>
 ### Release Summary
 
 Lets the workers\' Kilo reach Kilo\'s own gateway\, for a profile that names one of its models\.
@@ -88,7 +105,7 @@ Lets the workers\' Kilo reach Kilo\'s own gateway\, for a profile that names one
 <a id="v0-4-0"></a>
 ## v0\.4\.0
 
-<a id="release-summary-4"></a>
+<a id="release-summary-5"></a>
 ### Release Summary
 
 Installs crew 0\.32\.0 by default\, with the <code>src/</code> directory of its release beside the skills\, which crew\'s scripts import from that release on\.
@@ -101,7 +118,7 @@ Installs crew 0\.32\.0 by default\, with the <code>src/</code> directory of its 
 <a id="v0-3-0"></a>
 ## v0\.3\.0
 
-<a id="release-summary-5"></a>
+<a id="release-summary-6"></a>
 ### Release Summary
 
 Installs crew 0\.30\.0 by default\, and takes a team\'s helpers from a git repository at a ref as well as from a directory beside its configuration\.
@@ -114,7 +131,7 @@ Installs crew 0\.30\.0 by default\, and takes a team\'s helpers from a git repos
 <a id="v0-2-0"></a>
 ## v0\.2\.0
 
-<a id="release-summary-6"></a>
+<a id="release-summary-7"></a>
 ### Release Summary
 
 Installs crew 0\.29\.0 by default\, and with it the clone of the engineering handbook that crew\'s workers read\.
@@ -127,7 +144,7 @@ Installs crew 0\.29\.0 by default\, and with it the clone of the engineering han
 <a id="v0-1-0"></a>
 ## v0\.1\.0
 
-<a id="release-summary-7"></a>
+<a id="release-summary-8"></a>
 ### Release Summary
 
 First release\: the role that sets up crew\'s workers\, extracted from the playbook that ran them\, at crew 0\.22\.0\.
