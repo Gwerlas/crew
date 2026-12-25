@@ -1,6 +1,7 @@
 ---
 # Claude Code for the workers, installed when a profile of the team's
-# configuration runs on claude-code.
+# configuration runs on claude-code, or an account lists the provider of a
+# model of crew's seed that runs on claude-code.
 
 # `latest` installs Claude Code when it is missing and leaves it to its own
 # updater. A version, such as 2.1.30, installs that one whenever another is in
@@ -9,6 +10,6 @@
 crew_claude_version: latest
 
 # Token from `claude setup-token`, run by crew_owner: the workers' Claude Code
-# logs in with it and draws on crew_owner's subscription. Required when a
-# profile runs on claude-code, vaulted.
+# logs in with it and draws on crew_owner's subscription. Required when Claude
+# Code is installed (see above), vaulted.
 crew_claude_token: ""

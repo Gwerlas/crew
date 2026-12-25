@@ -47,7 +47,7 @@ argument_specs:
         type: str
         default: latest
       crew_claude_token:
-        description: Token from claude setup-token, required when a profile runs on claude-code.
+        description: Token from claude setup-token, required when Claude Code is installed (see the README, step 2).
         type: str
         default: ""
         no_log: true

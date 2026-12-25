@@ -2,16 +2,12 @@
 # The workers' side of crew's setting-up guide: steps 1 to 6 and 8, in its
 # order.
 
-- name: Refuse to set up workers that could not log in
+- name: Refuse to set up workers that could not push
   ansible.builtin.assert:
-    that:
-      - crew_gitlab_tokens | length > 0
-      - not _crew_claude | bool or crew_claude_token | length > 0
+    that: crew_gitlab_tokens | length > 0
     fail_msg: >-
-      crew_gitlab_tokens is required, and crew_claude_token when a profile
-      runs on claude-code: without them the workers can neither push nor run
-      Claude Code. crew's setting-up guide, steps 2 and 3, says how to make
-      them.
+      crew_gitlab_tokens is required: without it the workers cannot push.
+      crew's setting-up guide, step 3, says how to make them.
     quiet: true
 
 # crew_owner comes from the facts: a play run as root (sudo ansible-playbook)
@@ -137,8 +133,67 @@
     group: "{{ _crew_owner_home_group }}"
     mode: "0750"
 
+# The release is checked out before the runners: its seed of models says which
+# runners the pick may need (see vars/main.yml), beside those the profiles
+# name.
+- name: Published crew
+  ansible.builtin.git:
+    repo: "{{ crew_repo }}"
+    dest: "{{ crew_src }}"
+    version: "{{ crew_version }}"
+    depth: 1
+    force: true
+  register: _crew_checkout
+
+# On the checkout the skills are copied from, what crew's guide sets: the
+# workers read every file, and run those git made executable. git leaves the
+# modes to root's umask, and copy, which cannot set the modes of the files of
+# a directory it copies on the host, preserves them. a+rX only adds: git's
+# read-only objects stay so.
+- name: Let the workers read and run the published crew
+  ansible.builtin.file:
+    path: "{{ crew_src }}"
+    state: directory
+    recurse: true
+    owner: root
+    group: root
+    mode: a+rX
+
+# Releases before the model database have no seed: they add no runner. The
+# checkout does not happen in a dry run: on a fresh host no seed is there, so
+# the dry run installs no runner of the seed and skips the token refusal below;
+# on an existing host it reads the seed of the previous checkout.
+- name: Seed of models of the published crew
+  ansible.builtin.slurp:
+    src: "{{ crew_src }}/src/crew/models.json"
+  register: _crew_seed
+  failed_when: false
+
+# The pick takes only a model whose provider an account lists, so only those
+# models decide the runners.
+- name: Runners of the seed's models that an account spends
+  ansible.builtin.set_fact:
+    _crew_seed_runners: >-
+      {{ (_crew_seed.content | default('e30=') | b64decode | from_json).values()
+         | selectattr('provider', 'in', _crew_account_providers)
+         | map(attribute='runner') | unique | intersect(_crew_known_runners) | list }}
+
+# Unlike the other refusals, this one comes after the first changes of the
+# host (the user, the ACLs, the checkout): the runners the seed adds are known
+# only once the release is checked out and its seed read.
+- name: Refuse to set up workers that could not run Claude Code
+  ansible.builtin.assert:
+    that: not _crew_claude | bool or crew_claude_token | length > 0
+    fail_msg: >-
+      crew_claude_token is required when a profile runs on claude-code, or an
+      account lists a provider of crew's seed that Claude Code runs: without
+      it the workers cannot run Claude Code. crew's setting-up guide, step 2,
+      says how to make it.
+    quiet: true
+
 # Step 2, and the Kilo CLI of crew's Kilo Code page: each runner a profile
-# names. One no profile names is left as found, installed earlier or not.
+# names or the seed's models an account spends run on. One neither names is
+# left as found, installed earlier or not.
 - name: Claude Code of the workers
   ansible.builtin.include_tasks: claude.yml
   when: _crew_claude | bool

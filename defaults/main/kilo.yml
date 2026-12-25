@@ -1,6 +1,7 @@
 ---
 # The Kilo CLI of the workers, installed when a profile of the team's
-# configuration runs on kilo. Without one, the role leaves the workers' home
+# configuration runs on kilo, or an account lists the provider of a model of
+# crew's seed that runs on kilo. Otherwise the role leaves the workers' home
 # as it found it, a Kilo installed earlier included.
 
 # `latest` has the role install the latest Kilo CLI on every run: installed

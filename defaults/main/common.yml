@@ -39,8 +39,8 @@ crew_shared_dir: /var/lib/crew
 crew_runs_dir: /var/lib/crew-runs
 
 # The team's .crew directory, on the controller: config.json, the brief
-# fragments its profiles name, and the helpers directory its "helpers" key
-# names. Required.
+# fragments its roles and profiles name, and the helpers directory its
+# "helpers" key names. Required.
 # crew_config_dir: "{{ playbook_dir }}/.crew"
 
 # GitLab access tokens of the workers, by the path of the group or project

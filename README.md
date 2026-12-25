@@ -19,14 +19,18 @@ to 6 and 8, at the crew release `crew_version` names:
 1. the workers' user, its group shared with you and the manager, its lingering
    user manager, and your home closed to it (mode `0750`, its group not one the
    workers are in);
-2. the runners your profiles name in your configuration: Claude Code for the
-   workers, and their token, when a profile runs on `claude-code`; the Kilo CLI,
-   configured on a local Ollama, when one runs on `kilo`. When such a profile
-   names a model of Kilo's own gateway (`kilo/kilo-auto/free`), the role lets
-   Kilo reach the gateway too. It does so without a login, where the gateway
-   answers only its free models (Kilo CLI 7.8.40), as long as the workers' Kilo
-   is never logged in (`kilo auth login`). The upstream hosts of those models
-   may log what a run sends them and train on it, as the gateway's
+2. the runners your configuration needs: those your `profiles`, optional, name,
+   and those of the models of crew's seed at `crew_version` whose provider an
+   account's `providers` lists, the only models the pick takes. Accounts that
+   list `anthropic` give Claude Code, and accounts that list `ollama` or
+   `kilo-gateway` give the Kilo CLI. Claude Code is installed for the workers,
+   with their token, when one of those runs on `claude-code`; the Kilo CLI,
+   configured on a local Ollama, when one runs on `kilo`. When a profile names a
+   model of Kilo's own gateway (`kilo/kilo-auto/free`), the role lets Kilo reach
+   the gateway too. It does so without a login, where the gateway answers only
+   its free models (Kilo CLI 7.8.40), as long as the workers' Kilo is never
+   logged in (`kilo auth login`). The upstream hosts of those models may log
+   what a run sends them and train on it, as the gateway's
    [catalogue](https://api.kilo.ai/api/gateway/models) says: keep such a profile
    to public projects;
 3. the workers' GitLab tokens and git credential stores;
@@ -35,7 +39,8 @@ to 6 and 8, at the crew release `crew_version` names:
    skills, crew's package in `src/` and its agents in `agents/`, each from the
    releases that hold it (for `agents/`, from crew 0.31.0 on, though crew's
    guide copies it only in its releases after 0.35.0), the installed copy's
-   version file, your team's configuration, brief fragments and helpers from
+   version file, your team's configuration, the brief fragments that its `roles`
+   and its `profiles` name (`roles.developer.brief`) and helpers from
    `crew_config_dir`, the GitLab scopes the workers hold a token for, and, from
    crew 0.29.0 on, the clone of the engineering handbook, which
    `manager.py sources` makes under `clones/` in `crew_root`;
@@ -87,7 +92,7 @@ Requirements
   package on Debian) with a file system that supports ACLs where
   `crew_shared_dir` lives;
 - gitlab.com: crew's launcher works with no other GitLab yet;
-- npm on the workers' `PATH`, when a profile runs on `kilo`;
+- npm on the workers' `PATH`, when the Kilo CLI is installed (step 2);
 - become: every task runs as root.
 
 The play runs as you, the owner, with become on the role: `crew_owner` is read
@@ -123,7 +128,7 @@ one file for the workers' setup and one for each of Claude Code and Kilo, and
 | -------------------- | --------------------------------------------------------------------------------------------- |
 | `crew_config_dir`    | Your team's `.crew` directory on the controller. Required.                                    |
 | `crew_gitlab_tokens` | The workers' GitLab tokens, by group or project path. Required, vault them.                   |
-| `crew_claude_token`  | The token from `claude setup-token`. Required when a profile runs on `claude-code`, vault it. |
+| `crew_claude_token`  | The token from `claude setup-token`. Required when Claude Code is installed, vault it.        |
 | `crew_version`       | The crew release to install, the one your session's plugin is at.                             |
 
 `crew_shared_dir`, `crew_runs_dir` and `crew_root` must match `crew.shared`,

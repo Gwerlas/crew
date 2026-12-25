@@ -9,13 +9,23 @@ _crew_launcher: "{{ crew_root }}/crew-member/run"
 _crew_home: "{{ _crew_account.home | default('/home/' + crew_user) }}"
 _crew_user_group: "{{ _crew_account.group | default(crew_user) }}"
 
-# The team's configuration, read on the controller, its profiles, and the
-# runners they name: the role installs each of these, and only these, among
-# the ones it knows how to install.
+# The team's configuration, read on the controller, its roles and its
+# profiles (optional since crew 0.51.0), and the runners to install: those the
+# profiles name, and those of the models of crew's seed at crew_version whose
+# provider an account lists (_crew_seed_runners, set once the release is
+# checked out), the only models the pick may take. The role installs each of
+# these, and only these, among the ones it knows how to install.
 _crew_known_runners: [claude-code, kilo]
 _crew_team_config: "{{ lookup('ansible.builtin.file', crew_config_dir + '/config.json') | from_json }}"
+_crew_roles: "{{ _crew_team_config.roles | default({}) }}"
 _crew_profiles: "{{ _crew_team_config.profiles | default({}) }}"
-_crew_runners: "{{ _crew_profiles.values() | map(attribute='runner', default='') | unique | list }}"
+_crew_account_providers: >-
+  {{ (_crew_team_config.accounts | default({})).values()
+     | map(attribute='providers', default=[]) | flatten | select('string')
+     | unique | list }}
+_crew_runners: >-
+  {{ (_crew_profiles.values() | map(attribute='runner', default='') | list
+      + _crew_seed_runners | default([])) | unique | list }}
 _crew_claude: "{{ 'claude-code' in _crew_runners }}"
 _crew_kilo: "{{ 'kilo' in _crew_runners }}"
 

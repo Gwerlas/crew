@@ -12,16 +12,9 @@
       holding config.json: crew's setting-up guide, step 5.
     quiet: true
 
-# Without a profile every command of worker.py stops: say so before anything
-# changes on the host.
-- name: Refuse a configuration without profiles
-  ansible.builtin.assert:
-    that: _crew_profiles | length > 0
-    fail_msg: "{{ crew_config_dir }}/config.json: profiles must name at least one profile"
-    quiet: true
-
-# The runners the profiles name decide what step 2 installs: one the role
-# cannot install would leave its profile's runs failing at launch.
+# The runners the profiles name, and those of the seed's models (workers.yml),
+# decide what step 2 installs. A profile on a runner the role cannot install
+# would fail at launch, so only the profiles' runners are checked here.
 - name: Refuse a runner the role does not install
   ansible.builtin.assert:
     that: item.value.runner | default('') in _crew_known_runners

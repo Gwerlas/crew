@@ -2,17 +2,24 @@
 # The worker tooling the launcher runs, root-owned: a copy the workers could
 # write would let them change what they run under. The skills, crew's package
 # (src/) and its agents (agents/) come from the published crew at crew_version,
-# the last two when the release holds them.
+# the last two when the release holds them, checked out by workers.yml before
+# the runners are installed.
 # The team's configuration, briefs and helpers come from crew_config_dir on the
 # controller.
 
-# Each profile names its brief fragment. Each key is the brief's path in the
-# configuration (profiles.dev.brief), which the assert below prints when it
-# refuses one.
+# Each role and each profile names its brief fragment. Each key is the brief's
+# path in the configuration (roles.developer.brief, profiles.dev.brief), which
+# the assert below prints when it refuses one.
 - name: Brief fragments, helpers and launcher the team's configuration names
   ansible.builtin.set_fact:
-    _crew_briefs: "{{ dict(_crew_profiles.keys() | map('regex_replace', '^(.*)$', 'profiles.\\1.brief')
-                     | zip(_crew_profiles.values() | map(attribute='brief', default=''))) }}"
+    _crew_briefs: >-
+      {%- set ns = namespace(found={}) -%}
+      {%- for kind, entries in {'roles': _crew_roles, 'profiles': _crew_profiles}.items() -%}
+      {%- for name, entry in entries.items() -%}
+      {%- set ns.found = ns.found | combine({kind ~ '.' ~ name ~ '.brief': entry.brief | default('')}) -%}
+      {%- endfor -%}
+      {%- endfor -%}
+      {{ ns.found }}
     _crew_config_launcher: "{{ _crew_team_config.crew.launcher | default(none) }}"
 
 # worker.py reads them only beside the configuration; a name with a slash
@@ -41,29 +48,6 @@
       {{ crew_config_dir }}/config.json: crew.launcher must be
       {{ _crew_launcher }}, not {{ _crew_config_launcher }}
     quiet: true
-
-- name: Published crew
-  ansible.builtin.git:
-    repo: "{{ crew_repo }}"
-    dest: "{{ crew_src }}"
-    version: "{{ crew_version }}"
-    depth: 1
-    force: true
-  register: _crew_checkout
-
-# On the checkout the skills are copied from, what crew's guide sets: the
-# workers read every file, and run those git made executable. git leaves the
-# modes to root's umask, and copy, which cannot set the modes of the files of
-# a directory it copies on the host, preserves them. a+rX only adds: git's
-# read-only objects stay so.
-- name: Let the workers read and run the published crew
-  ansible.builtin.file:
-    path: "{{ crew_src }}"
-    state: directory
-    recurse: true
-    owner: root
-    group: root
-    mode: a+rX
 
 - name: Directory of the worker tooling
   ansible.builtin.file:
@@ -181,8 +165,8 @@
            | map(attribute='path') | map('relpath', crew_root) | difference(ns.held) }}
 
 # Beside the skills, config.json tells their scripts they are the installed
-# copy, which reads that file alone. With it, the brief fragment of each
-# profile, which worker.py looks for beside the configuration.
+# copy, which reads that file alone. With it, the brief fragment of each role
+# and each profile, which worker.py looks for beside the configuration.
 - name: Team configuration and briefs
   ansible.builtin.copy:
     src: "{{ crew_config_dir }}/{{ item }}"
