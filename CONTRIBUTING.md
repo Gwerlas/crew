@@ -44,6 +44,18 @@ What a tag publishes, and how to number and log a release, is the handbook's
 [Releases][handbook-releases] page. Here the `import` job pushes the role to
 Ansible Galaxy.
 
+Galaxy imports from the GitHub mirror of the role, which GitLab updates on its
+own schedule. The `import` job (`jobs/import`) therefore waits until
+`git ls-remote --tags https://github.com/Gwerlas/crew refs/tags/$CI_COMMIT_TAG`
+answers, for ten minutes at most (40 tries, 15 seconds apart). Past that it
+fails, saying the mirror does not have the tag yet. The variables `MIRROR_URL`,
+`MIRROR_WAIT_ATTEMPTS` and `MIRROR_WAIT_DELAY` set the mirror, the number of
+tries and the seconds between them. Retry the job once the mirror has the tag;
+if it does not get it, force a sync of the mirror in the project's repository
+settings. To publish by hand, with the mirror up to date and a Galaxy token in
+`GALAXY_TOKEN`, run
+`ansible-galaxy role import --token "$GALAXY_TOKEN" Gwerlas crew`.
+
 Each merge request adds a fragment under `changelogs/fragments/`. The release
 merge request runs `antsibull-changelog release --version X.Y.Z --date
 YYYY-MM-DD`, since `changelogs/config.yaml` sets the project in "other
