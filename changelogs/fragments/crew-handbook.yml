@@ -1,0 +1,7 @@
+---
+bugfixes:
+  - >-
+    Refuse a team configuration without ``crew.handbook`` before anything
+    changes: from crew 0.29.0 on crew requires the key, and checks it only
+    when ``manager.py sources`` clones the handbook, at the last task of the
+    run (`#6 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/6>`__).

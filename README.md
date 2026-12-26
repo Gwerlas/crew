@@ -84,6 +84,10 @@ before it changes anything: from crew 0.29.0, `handbook_checkout`, and
 `snapshot_max_age_minutes` and `probe_model` in an account. Remove them, as
 crew's [upgrading guide][upgrading] says, then run the role again.
 
+From crew 0.29.0 on, `crew.handbook` names the engineering handbook the workers
+read, and crew requires it: the role refuses a configuration without it, or with
+an empty or a non-string value, before it changes anything.
+
 Requirements
 ------------
 

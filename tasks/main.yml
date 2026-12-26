@@ -37,6 +37,17 @@
       refuses: crew's docs/upgrading.md says what replaces them.
     quiet: true
 
+# crew 0.29.0 requires crew.handbook, and checks it only in manager.py
+# sources, the last task of tooling.yml (see _crew_handbook).
+- name: Refuse a missing crew.handbook
+  ansible.builtin.assert:
+    that: not _crew_from_0_29 | bool or (_crew_handbook is string and _crew_handbook | length > 0)
+    fail_msg: >-
+      {{ crew_config_dir }}/config.json: crew.handbook must be a
+      non-empty string naming the engineering handbook, not
+      {{ _crew_handbook | to_json }}
+    quiet: true
+
 # Before 0.29.0, worker.py reads one directory name, and has no
 # `manager.py sources` to clone a repository.
 - name: Refuse helpers crew_version cannot read

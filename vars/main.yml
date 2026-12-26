@@ -45,6 +45,12 @@ _crew_from_0_29: >-
   {{ crew_version is not match('^[0-9]+\.[0-9]+\.[0-9]+$')
      or crew_version is version('0.29.0', '>=') }}
 
+# The engineering handbook the team's configuration names: crew.handbook,
+# required by crew from 0.29.0 on (docs/configuring.md of crew). manager.py
+# sources checks it only when it clones the handbook, so the role refuses a
+# missing, empty or non-string value here, before anything changes.
+_crew_handbook: "{{ (_crew_team_config.crew | default({})).handbook | default(none) }}"
+
 # What the configuration's "helpers" key names, as a list: it holds a string
 # (a directory beside the configuration), an object (a git repository at a
 # ref), or a list of both. Absent, nothing.
