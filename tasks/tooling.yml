@@ -46,7 +46,9 @@
     that: _crew_config_launcher == _crew_launcher
     fail_msg: >-
       {{ crew_config_dir }}/config.json: crew.launcher must be
-      {{ _crew_launcher }}, not {{ _crew_config_launcher }}
+      {{ _crew_launcher }}, not {{ _crew_config_launcher }}: from crew 0.55.0
+      the launcher is {{ _crew_launcher_from_0_55 }}, before it
+      {{ _crew_launcher_before_0_55 }}.
     quiet: true
 
 - name: Directory of the worker tooling
@@ -58,13 +60,14 @@
     mode: "0755"
 
 # A dry run does not check crew_version out, so it cannot copy from a
-# checkout that is missing or at another version. The skills' directories
-# whole, as crew's guide copies them, and, from a release that holds it,
-# crew's package in src/ beside them: the scripts import it from there. Its
-# agents in agents/ too: a team that links the installed copy into its session
-# needs the reviewer agent there (the README says from which release, and
-# yoanncolin/agents/crew#143 why). The release is asked, not its number, since a
-# branch or a commit may hold them too.
+# checkout that is missing or at another version. The skills whole, as crew's
+# guide copies them: before crew 0.55.0 their two directories beside each
+# other under crew_root, from 0.55.0 on the directory skills/ under it, which
+# holds them beside crew's package in src/ (the scripts import it from there)
+# and its agents in agents/. The agents: a team that links the installed copy
+# into its session needs the reviewer agent there (the README says from which
+# release, and yoanncolin/agents/crew#143 why). The release is asked, not its
+# number, since a branch or a commit may hold them too.
 - name: Skills, package and agents of the worker tooling
   when: not (ansible_check_mode and _crew_checkout is changed)
   block:
@@ -83,8 +86,9 @@
     - name: Directories the release installs
       ansible.builtin.set_fact:
         _crew_trees: >-
-          {{ [{'name': 'crew-manager', 'base': crew_src ~ '/skills'},
-              {'name': 'crew-member', 'base': crew_src ~ '/skills'}]
+          {{ ([{'name': 'skills', 'base': crew_src}] if _crew_from_0_55 | bool
+              else [{'name': 'crew-manager', 'base': crew_src ~ '/skills'},
+                    {'name': 'crew-member', 'base': crew_src ~ '/skills'}])
              + ([{'name': 'src', 'base': crew_src}] if _crew_package.stat.isdir | default(false) else [])
              + ([{'name': 'agents', 'base': crew_src}] if _crew_agents.stat.isdir | default(false) else []) }}
 
@@ -112,6 +116,17 @@
         path: "{{ crew_root }}/agents"
         state: absent
       when: not _crew_agents.stat.isdir | default(false)
+
+    # From crew 0.55.0 the skills are under skills/: the two directories that
+    # earlier releases put directly under crew_root are no longer the copy.
+    - name: Former skills directories of crew_root
+      ansible.builtin.file:
+        path: "{{ crew_root }}/{{ item }}"
+        state: absent
+      loop:
+        - crew-manager
+        - crew-member
+      when: _crew_from_0_55 | bool
 
     # The installed copy's version: the launcher refuses a new run whose run
     # file names another one.
@@ -198,12 +213,13 @@
 # Last, as in crew's guide: it reads the config.json copied above. Root clones
 # the handbook under clones/, which the copies above leave alone; the helpers
 # repositories too. On every run, since a merge to the handbook, or to a branch
-# a helpers repository follows, reaches the workers only then.
-# Exit 3 is a clone made or moved, 0 every clone already at its ref. A dry run
-# skips it, as any command.
+# a helpers repository follows, reaches the workers only then. The command is
+# crew's `sources`, at the path the release has it: src/crew/crew from 0.55.0,
+# manager.py before. Exit 3 is a clone made or moved, 0 every clone already at
+# its ref. A dry run skips it, as any command.
 - name: Clone of the handbook
   ansible.builtin.command:
-    cmd: "{{ crew_root }}/crew-manager/manager.py sources"
+    cmd: "{{ crew_root }}/{{ 'src/crew/crew' if _crew_from_0_55 | bool else 'crew-manager/manager.py' }} sources"
   register: _crew_sources
   changed_when: _crew_sources.rc == 3
   failed_when: _crew_sources.rc not in [0, 3]

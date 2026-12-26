@@ -1,7 +1,10 @@
 ---
 # The launcher's place follows from the skills' layout under crew_root, which
-# the scripts rely on to find each other.
-_crew_launcher: "{{ crew_root }}/crew-member/run"
+# the scripts rely on to find each other. From crew 0.55.0 the skills lie under
+# skills/, beside src/ and agents/, as in crew's own checkout (_crew_from_0_55).
+_crew_launcher_before_0_55: "{{ crew_root }}/crew-member/run"
+_crew_launcher_from_0_55: "{{ crew_root }}/skills/crew-member/run"
+_crew_launcher: "{{ _crew_launcher_from_0_55 if _crew_from_0_55 | bool else _crew_launcher_before_0_55 }}"
 
 # The workers' home and primary group. A dry run on a host where the user does
 # not exist yet gets neither from the user module: the default home path and
@@ -44,6 +47,15 @@ _crew_kilo_gateway: >-
 _crew_from_0_29: >-
   {{ crew_version is not match('^[0-9]+\.[0-9]+\.[0-9]+$')
      or crew_version is version('0.29.0', '>=') }}
+
+# Whether crew_version lays its skills under skills/ and has `src/crew/crew
+# sources`: a release from 0.55.0 on (the release that carries crew's
+# yoanncolin/agents/crew#112), or a branch or commit, taken as newer than any
+# release. Read from crew_version, not from the checkout: a dry run does not
+# check it out.
+_crew_from_0_55: >-
+  {{ crew_version is not match('^[0-9]+\.[0-9]+\.[0-9]+$')
+     or crew_version is version('0.55.0', '>=') }}
 
 # The engineering handbook the team's configuration names: crew.handbook,
 # required by crew from 0.29.0 on (docs/configuring.md of crew). manager.py

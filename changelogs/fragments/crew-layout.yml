@@ -1,0 +1,12 @@
+---
+breaking_changes:
+  - >-
+    From crew 0.55.0 on, the role installs the skills under
+    ``crew_root/skills/``, beside ``src/`` and ``agents/``, and runs
+    ``crew_root/src/crew/crew sources`` as root in place of the script of
+    ``crew-manager``. The launcher is ``crew_root/skills/crew-member/run``: the
+    role refuses a ``crew.launcher`` that names another path from that release
+    on, and removes the ``crew-manager`` and ``crew-member`` directories it
+    installed directly under ``crew_root``. A team that links the skills in its
+    ``.claude/skills`` moves those links too, as crew's upgrading guide says
+    (`#18 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/18>`__).

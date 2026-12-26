@@ -40,12 +40,14 @@ to 6 and 8, at the crew release `crew_version` names:
 5. the crew release, checked out root-owned, and the installed copy: both
    skills, crew's package in `src/` and its agents in `agents/`, each from the
    releases that hold it (for `agents/`, from crew 0.31.0 on, though crew's
-   guide copies it only in its releases after 0.35.0), the installed copy's
+   guide copies it only in its releases after 0.35.0), the two skills under
+   `skills/` from crew 0.55.0 on and directly under `crew_root` before it (the
+   role removes the former directories from 0.55.0 on), the installed copy's
    version file, your team's configuration, the brief fragments that its `roles`
    and its `profiles` name (`roles.developer.brief`) and helpers from
    `crew_config_dir`, the GitLab scopes the workers hold a token for, and, from
-   crew 0.29.0 on, the clone of the engineering handbook, which
-   `manager.py sources` makes under `clones/` in `crew_root`;
+   crew 0.29.0 on, the clone of the engineering handbook, which crew's `sources`
+   command makes under `clones/` in `crew_root`;
 6. the sudo rule that lets the manager, and no one else, run the launcher as the
    workers;
 7. step 7, the skills in your own session, is yours: the guide says how;
@@ -71,7 +73,7 @@ The `helpers` key of your configuration takes three forms:
   that holds a slash or starts with a dot. A file the source's owner can execute
   is installed with mode 0755, any other with 0644, owned by root. A link is
   installed as its target is, and a link that points nowhere stops the run;
-- an object naming a git repository at a `ref`: crew's `manager.py sources`
+- an object naming a git repository at a `ref`: crew's `sources` command
   clones it. The object's keys are crew's, not the role's;
 - a list of directory names and objects.
 
@@ -80,6 +82,15 @@ refuses them before any change.
 
 A branch a repository follows reaches the workers at the next run of the role,
 not before.
+
+From crew 0.55.0 on, the installed copy mirrors the release, as crew's own
+checkout does: the skills go under `crew_root/skills/`, root runs
+`crew_root/src/crew/crew sources`, and the launcher is
+`crew_root/skills/crew-member/run`. The role refuses a `crew.launcher` that
+names another path, so a team moves it when it moves to that release: change it
+in your configuration before you run the role. The links in your repository's
+`.claude/skills` move with it, and the role does not make them. crew's
+[upgrading guide][upgrading] says which to change.
 
 The role refuses a configuration holding a key the release no longer reads,
 before it changes anything: from crew 0.29.0, `handbook_checkout`, and
