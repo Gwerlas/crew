@@ -7,8 +7,9 @@ crew_user: crew
 # belong to it. Not a group anyone else is in.
 crew_group: developers
 
-# The workers' supplementary groups, and no others. Add kvm, for instance, for
-# workers that start VMs on their own qemu:///session.
+# The workers' supplementary groups. The role adds them to these and never takes
+# a group away, so a group dropped from here stays until removed by hand. Add
+# kvm, for instance, for workers that start VMs on their own qemu:///session.
 crew_groups:
   - "{{ crew_group }}"
 

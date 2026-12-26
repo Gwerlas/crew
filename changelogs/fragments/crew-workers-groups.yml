@@ -1,0 +1,7 @@
+---
+bugfixes:
+  - >-
+    Add the workers' user to ``crew_groups`` with ``append: true``, so a run no
+    longer removes supplementary groups the user gained elsewhere; a group
+    dropped from ``crew_groups`` now stays until removed by hand
+    (`#7 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/7>`__).

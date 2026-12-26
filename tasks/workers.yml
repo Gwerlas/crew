@@ -59,6 +59,7 @@
     comment: crew workers
     shell: /bin/bash
     groups: "{{ crew_groups }}"
+    append: true
   register: _crew_account
 
 # useradd leaves the home readable by every local user. What a worker keeps

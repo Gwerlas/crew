@@ -18,7 +18,9 @@ to 6 and 8, at the crew release `crew_version` names:
 
 1. the workers' user, its group shared with you and the manager, its lingering
    user manager, and your home closed to it (mode `0750`, its group not one the
-   workers are in);
+   workers are in). The role adds the workers' user to `crew_groups` and never
+   takes a group away, so a group dropped from `crew_groups` stays until removed
+   by hand;
 2. the runners your configuration needs: those your `profiles`, optional, name,
    and those of the models of crew's seed at `crew_version` whose provider an
    account's `providers` lists, the only models the pick takes. Accounts that

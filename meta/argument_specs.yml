@@ -18,7 +18,9 @@ argument_specs:
         type: str
         default: developers
       crew_groups:
-        description: The workers' supplementary groups, and no others.
+        description: >-
+          The workers' supplementary groups. The role adds the workers' user
+          to them and never takes a group away.
         type: list
         elements: str
         default: ["{{ crew_group }}"]
