@@ -9,3 +9,4 @@
 /changelogs         export-ignore
 /jobs               export-ignore
 /renovate.json      export-ignore
+/tests              export-ignore

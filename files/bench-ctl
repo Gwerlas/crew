@@ -1,0 +1,79 @@
+#!/bin/bash
+# Start, stop and follow crew's bench service, which runs as the workers' user.
+# The manager runs it through sudo, as root (see the README): it takes one
+# action and no other argument, and each action is one fixed command, so the
+# sudoers rule starts nothing but this unit.
+#
+# The workers' user is in bench-ctl.conf, beside this script. Its writer is
+# root, as this script's.
+
+# crew_user comes from that file, which ShellCheck does not read.
+# shellcheck disable=SC2154
+set -eu
+# Not the caller's: this runs as root, and a sudo without secure_path keeps it.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+unit=crew-bench.service
+usage="usage: bench-ctl start|stop|status|logs"
+
+if [ "$(id -u)" != 0 ]; then
+  echo "bench-ctl: run it as root, through sudo" >&2
+  exit 1
+fi
+if [ "$#" -ne 1 ]; then
+  echo "$usage" >&2
+  exit 2
+fi
+# shellcheck source=/dev/null
+. "$(dirname "$0")/bench-ctl.conf"
+ctl=(systemctl --user -M "$crew_user@")
+
+# What the active run was started with, for the refusal below, read from the
+# arguments of the unit's main process, not from the run file: the manager may
+# have written a new run file since. Nothing the manager writes is read here,
+# as root. Before the wrapper has handed over to the harness, the process
+# holds the wrapper's own arguments, which name no model.
+describe() {
+  local pid
+  pid=$("${ctl[@]}" show --property MainPID --value "$unit")
+  python3 -I - "/proc/$pid/cmdline" <<'PY' || echo "its arguments cannot be read"
+import sys
+
+try:
+    with open(sys.argv[1], "rb") as f:
+        args = f.read().decode(errors="replace").split("\0")
+except OSError:
+    sys.exit(1)
+
+
+def after(flag):
+    return args[args.index(flag) + 1] if flag in args[:-1] else ""
+
+
+if not after("--models"):
+    sys.exit(1)
+print("models " + after("--models") + "; tasks "
+      + (after("--only") or "all" + (" of " + after("--repo") if after("--repo") else "")))
+PY
+}
+
+case $1 in
+  start)
+    state=$("${ctl[@]}" show --property ActiveState --value "$unit")
+    case $state in
+      inactive | failed) ;;
+      *)
+        echo "bench-ctl: a run is $state: $(describe)" >&2
+        exit 1
+        ;;
+    esac
+    exec "${ctl[@]}" start "$unit"
+    ;;
+  stop) exec "${ctl[@]}" stop "$unit" ;;
+  status) exec "${ctl[@]}" status --no-pager "$unit" ;;
+  logs) exec journalctl --no-pager "_UID=$(id -u "$crew_user")" "_SYSTEMD_USER_UNIT=$unit" ;;
+  *)
+    echo "$usage" >&2
+    exit 2
+    ;;
+esac

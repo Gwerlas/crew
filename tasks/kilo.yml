@@ -22,8 +22,8 @@
     that: _crew_kilo_npm.rc == 0 or (ansible_check_mode and _crew_account is changed)
     fail_msg: >-
       A profile runs on kilo, or an account lists a provider of crew's seed
-      that runs on it, but {{ crew_user }} has no npm on its PATH: install
-      Node.js.
+      that runs on it, or crew_bench is true, but {{ crew_user }} has no npm
+      on its PATH: install Node.js.
     quiet: true
 
 - name: Read the Kilo CLI version of the workers

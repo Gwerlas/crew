@@ -1,0 +1,8 @@
+---
+# Crew's bench (bench/ of crew), as a user service of crew_user that
+# crew_manager starts and stops with bench-ctl. Off: nothing is installed.
+crew_bench: false
+
+# The run file bench-run.json, which crew_manager writes and crew_user's group
+# reads, and results/, which crew_user writes.
+crew_bench_dir: /var/lib/crew-bench

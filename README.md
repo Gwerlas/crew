@@ -27,12 +27,13 @@ to 6 and 8, at the crew release `crew_version` names:
    list `anthropic` give Claude Code, and accounts that list `ollama` or
    `kilo-gateway` give the Kilo CLI. Claude Code is installed for the workers,
    with their token, when one of those runs on `claude-code`; the Kilo CLI,
-   configured on a local Ollama, when one runs on `kilo`. When a profile names a
-   model of Kilo's own gateway (`kilo/kilo-auto/free`), the role lets Kilo reach
-   the gateway too. It does so without a login, where the gateway answers only
-   its free models (Kilo CLI 7.8.40), as long as the workers' Kilo is never
-   logged in (`kilo auth login`). The upstream hosts of those models may log
-   what a run sends them and train on it, as the gateway's
+   configured on a local Ollama, when one runs on `kilo` or `crew_bench` is true
+   (see [The bench](#the-bench)). When a profile names a model of Kilo's own
+   gateway (`kilo/kilo-auto/free`), the role lets Kilo reach the gateway too. It
+   does so without a login, where the gateway answers only its free models (Kilo
+   CLI 7.8.40), as long as the workers' Kilo is never logged in
+   (`kilo auth login`). The upstream hosts of those models may log what a run
+   sends them and train on it, as the gateway's
    [catalogue](https://api.kilo.ai/api/gateway/models) says: keep such a profile
    to public projects;
 3. the workers' GitLab tokens and git credential stores;
@@ -101,6 +102,83 @@ From crew 0.29.0 on, `crew.handbook` names the engineering handbook the workers
 read, and crew requires it: the role refuses a configuration without it, or with
 an empty or a non-string value, before it changes anything.
 
+### The bench
+
+With `crew_bench: true`, the role also installs crew's bench (`bench/` of crew),
+which runs models on SWE-bench tasks for days, as a user service of the workers'
+user that `crew_manager` starts and stops. It installs the Kilo CLI as for a
+profile on `kilo`, and needs Kilo's native binary (`.kilo`, beside the CLI's
+launcher), which the harness mounts into each container; npm 12 makes it only
+when the role allows the install script of `@kilocode/cli`, which it does. It
+also installs a virtual environment in `~/.local/share/crew/bench-venv` of the
+workers' user, holding crew's `bench/requirements.txt`, and the unit
+`crew-bench.service`. It is not started by the role. Before it installs the
+bench, the role stops on a `crew_version` whose `bench/harness.py` has no
+`--min-free-gib` (crew 0.55.0 has it). It stops too when the workers' user has
+no podman or no range in `/etc/subuid` and `/etc/subgid`, or when Python has no
+`venv` module. It also stops, once it has installed Kilo, when Kilo's native
+binary is still missing. With `crew_bench: false`, it stops a run in progress,
+takes the sudo rule, the scripts and the unit away, and keeps the results and
+the environment.
+
+To run it:
+
+1. Write the gateway's key in `~/.config/crew/kilo-key` of the workers' user,
+   beside `claude-token`. The key is a personal access token of a Kilo account,
+   made on that account's dashboard. It expires, after 365 days at most: make a
+   new one and write the file again before then. The file is a regular file of
+   mode 0600, owned by the workers' user, holding the key alone on one line.
+   Write it without the key on a command line:
+
+   ```sh
+   sudo runuser -l crew -c 'umask 077 && cat > ~/.config/crew/kilo-key'
+   ```
+
+   Paste the key, press Enter, then Ctrl-D. The service reads the file and hands
+   the key to the harness in its environment: it is in no unit, no variable of
+   the role, no argument and no journal. A missing, empty or wrongly protected
+   file stops the run at its start, and the message names the file. The workers
+   share that user, so they can read the file too. A model run on the gateway
+   can read the key as well, since the harness passes it into that model's
+   container. The harness does the same for the `ollama/` models of a run that
+   needs the key, so keep `ollama/` models in a run of their own. Use an account
+   that holds no payment card. A run on `ollama/` models alone needs no key.
+2. Write `bench-run.json` in `crew_bench_dir` (`/var/lib/crew-bench` by default)
+   as `crew_manager`, readable by the workers' group:
+
+   ```json
+   {
+     "runner": "kilo",
+     "models": ["kilo/some-model"],
+     "only": ["django__django-11790"],
+     "repo": "django/django",
+     "ollama_url": "http://host.containers.internal:11434/v1",
+     "ollama_host": "http://localhost:11434",
+     "min_free_gib": 50,
+     "results": "results"
+   }
+   ```
+
+   `runner` (`kilo` only), `models` and `min_free_gib` are required; the others
+   are optional. `results` is a directory under `crew_bench_dir`, `results/` by
+   default; the harness writes `results.jsonl` there. Another directory must
+   exist and be writable by the workers' user. The wrapper refuses an absolute
+   path, a `..` segment and a link that leads outside `crew_bench_dir`. A key
+   the wrapper does not know stops the run.
+3. Run `sudo /usr/local/libexec/crew/bench-ctl start` (under `crew_root`), then
+   `status` or `logs` to follow it, and `stop`. A run starts only when none is
+   active; the refusal names the models and tasks of the active one, read from
+   its arguments, not from the run file. The unit runs at `Nice=10` and
+   best-effort I/O priority 7, which reach the harness but not the containers
+   podman runs in their own scopes. A lock file in `results/` also stops a
+   second wrapper.
+
+The sudo rule lets `crew_manager` run each of the four actions as root with no
+password, and nothing else. It spares the manager a password, and is no
+privilege boundary: whoever is `crew_manager` can write the run file, and with
+it the models and URLs the unit runs. One account per worker would close the
+workers' reach to the key.
+
 Requirements
 ------------
 
@@ -110,6 +188,8 @@ Requirements
   `crew_shared_dir` lives;
 - gitlab.com: crew's launcher works with no other GitLab yet;
 - npm on the workers' `PATH`, when the Kilo CLI is installed (step 2);
+- podman, a range in `/etc/subuid` and `/etc/subgid` for the workers' user, and
+  Python's `venv` module (`python3-venv` on Debian), with `crew_bench`;
 - become: every task runs as root.
 
 The play runs as you, the owner, with become on the role: `crew_owner` is read

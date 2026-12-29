@@ -73,6 +73,18 @@ argument_specs:
         description: The share of the context Kilo keeps for an answer.
         type: int
         default: 2048
+      crew_bench:
+        description: >-
+          Install crew's bench as a user service of the workers' user, which
+          the manager starts and stops with bench-ctl (see the README).
+        type: bool
+        default: false
+      crew_bench_dir:
+        description: >-
+          Where the manager writes the bench's run file, bench-run.json; the
+          results go to its results/, which the workers' user owns.
+        type: path
+        default: /var/lib/crew-bench
       crew_gitlab_tokens:
         description: The workers' GitLab access tokens, by the path of the group or project each is scoped to; the first install's only.
         type: dict

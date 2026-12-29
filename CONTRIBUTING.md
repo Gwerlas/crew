@@ -28,8 +28,9 @@ Checking a change
 
 The pipeline runs ansible-lint twice (at the root, and on the role installed
 under `roles/crew/`, where `var-naming[no-role-prefix]` can tell which role a
-variable belongs to), markdownlint, ShellCheck over `jobs/`, and the changelog
-checks. Each runs locally with the same command as its job in
+variable belongs to), markdownlint, ShellCheck over `jobs/` and `files/`, the
+unit tests of the scripts in `files/` (`python3 -m unittest discover -s tests`),
+and the changelog checks. Each runs locally with the same command as its job in
 [`.gitlab-ci.yml`](.gitlab-ci.yml).
 
 The two ansible-lint jobs install the collections of `requirements.yml` from

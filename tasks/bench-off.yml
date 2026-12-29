@@ -1,0 +1,44 @@
+---
+# What a run with crew_bench true left, taken away when it is false: the rule
+# that lets the manager run a command as root is the one to leave nowhere. The
+# data stays, the results and the virtual environment: they are the workers'
+# own, and a run of days is not to be lost to a variable.
+- name: Take the bench's sudo rule from the manager
+  community.general.sudoers:
+    name: crew-bench
+    state: absent
+
+# A run in progress is stopped first: with bench-ctl gone, the manager could
+# not stop it. systemctl -M rather than the systemd module, for the reason
+# claude.yml gives. A host with no user manager running has no run to stop.
+- name: State of the bench's unit
+  ansible.builtin.command:  # noqa: command-instead-of-module
+    cmd: systemctl --user -M {{ crew_user }}@ show --property ActiveState --value {{ _crew_bench_unit }}
+  register: _crew_bench_state
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Stop the bench
+  ansible.builtin.command:  # noqa: command-instead-of-module
+    cmd: systemctl --user -M {{ crew_user }}@ stop {{ _crew_bench_unit }}
+  when: _crew_bench_state.stdout | trim in ['active', 'activating', 'deactivating']
+  changed_when: true
+
+- name: Remove the bench's wrapper, bench-ctl and the unit
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ crew_root }}/bench-ctl"
+    - "{{ crew_root }}/bench-ctl.conf"
+    - "{{ crew_root }}/bench-run"
+    - "{{ _crew_home }}/.config/systemd/user/{{ _crew_bench_unit }}"
+  register: _crew_bench_removed
+
+# The user manager keeps the unit it loaded until it reads the units again.
+- name: Read the workers' user units again
+  ansible.builtin.command:  # noqa: command-instead-of-module no-handler
+    cmd: systemctl --user -M {{ crew_user }}@ daemon-reload
+  when: _crew_bench_removed is changed
+  changed_when: true

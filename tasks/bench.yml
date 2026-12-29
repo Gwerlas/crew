@@ -1,0 +1,161 @@
+---
+# Crew's bench as a user service of the workers' user, started and stopped by
+# the manager through bench-ctl. The Kilo CLI it runs the models through is
+# installed by kilo.yml, which crew_bench asks for (see _crew_kilo).
+#
+# The unit is not enabled or started here: a run is the manager's to start.
+
+- name: Directory of the bench's data
+  ansible.builtin.file:
+    path: "{{ _crew_home }}/{{ item }}"
+    state: directory
+    owner: "{{ crew_user }}"
+    group: "{{ _crew_user_group }}"
+    mode: "0755"
+  loop:
+    - .local
+    - .local/share
+    - .local/share/crew
+
+# runuser rather than become_user, for the reason claude.yml gives: the
+# harness's dependencies are installed by the workers' user, from a checkout
+# root owns.
+- name: Virtual environment of the bench
+  ansible.builtin.command:
+    cmd: runuser -l {{ crew_user }} -c 'python3 -m venv {{ _crew_bench_venv }}'
+    creates: "{{ _crew_bench_venv }}/bin/python"
+
+# pip ends with "Successfully installed" when it installed something, and
+# says only that each requirement is satisfied when it did not.
+- name: Requirements of the bench
+  ansible.builtin.command:
+    cmd: >-
+      runuser -l {{ crew_user }} -c '{{ _crew_bench_venv }}/bin/pip install
+      --disable-pip-version-check --requirement {{ crew_src }}/bench/requirements.txt'
+  register: _crew_bench_pip
+  changed_when: "'Successfully installed' in _crew_bench_pip.stdout"
+  # A dry run does not make the environment.
+  when: not ansible_check_mode
+
+# The harness mounts one file into each task's container: Kilo's native binary,
+# not the `kilo` link of the workers' ~/.local/bin, which is a Node launcher
+# that looks for the binary beside itself. npm puts the binary next to the
+# launcher the link leads to, and kilo.yml, which ran before, installs again a
+# Kilo that lacks it: this reads the path once more, after the install.
+# runuser, for the reason claude.yml gives.
+- name: Find the launcher of the workers' Kilo
+  ansible.builtin.command:
+    cmd: runuser -l {{ crew_user }} -c 'readlink -f {{ _crew_home }}/.local/bin/kilo'
+  register: _crew_bench_kilo_link
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Native binary of the workers' Kilo
+  ansible.builtin.stat:
+    path: "{{ _crew_bench_kilo }}"
+  register: _crew_bench_kilo_binary
+
+- name: Refuse a Kilo without its native binary
+  ansible.builtin.assert:
+    that: _crew_bench_kilo_binary.stat.exists
+    fail_msg: >-
+      crew_bench is true, but {{ _crew_bench_kilo }} is missing: the harness
+      mounts that file into each container, and Kilo's launcher in
+      {{ _crew_home }}/.local/bin/kilo does not run there alone.
+    quiet: true
+  # A dry run does not install Kilo.
+  when: not ansible_check_mode
+
+# The manager writes the run file here; the workers' group reads it and cannot
+# change it. results/ is the workers' own, and the manager reads it through
+# crew_group.
+- name: Directory of the bench's run file
+  ansible.builtin.file:
+    path: "{{ crew_bench_dir }}"
+    state: directory
+    owner: "{{ crew_manager }}"
+    group: "{{ _crew_user_group }}"
+    mode: "2750"
+
+# follow: false, since the manager owns the parent directory: a link put there
+# would make root hand its target over to the workers.
+- name: Directory of the bench's results
+  ansible.builtin.file:
+    path: "{{ crew_bench_dir }}/results"
+    state: directory
+    follow: false
+    owner: "{{ crew_user }}"
+    group: "{{ crew_group }}"
+    mode: "2750"
+
+- name: Wrapper of the bench service and bench-ctl
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ crew_root }}/{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - bench-run
+    - bench-ctl
+
+# bench-ctl reads the workers' user here, root-owned like it: sudo runs it, so
+# nothing it takes is the caller's.
+- name: Settings of bench-ctl
+  ansible.builtin.copy:
+    dest: "{{ crew_root }}/bench-ctl.conf"
+    content: |
+      crew_user={{ crew_user }}
+    owner: root
+    group: root
+    mode: "0644"
+
+# Nice and the I/O priority reach the harness, not the containers podman runs
+# in scopes of their own. None of the settings is secret: the wrapper reads
+# the gateway's key from a file of the user's. The harness ends on a SIGTERM
+# with status 143, after it removes its containers: that is a stop, not a
+# failure.
+- name: Unit of the bench
+  ansible.builtin.copy:
+    dest: "{{ _crew_home }}/.config/systemd/user/{{ _crew_bench_unit }}"
+    content: |
+      # Managed by Ansible, role gwerlas.crew.
+      [Unit]
+      Description=Crew's bench: models on SWE-bench tasks
+
+      [Service]
+      Environment=BENCH_DIR={{ crew_bench_dir }}
+      Environment=BENCH_PYTHON={{ _crew_bench_venv }}/bin/python
+      Environment=BENCH_HARNESS={{ crew_src }}/bench/harness.py
+      Environment=BENCH_KILO={{ _crew_bench_kilo }}
+      ExecStart={{ crew_root }}/bench-run
+      SuccessExitStatus=143
+      Nice=10
+      IOSchedulingClass=best-effort
+      IOSchedulingPriority=7
+    owner: "{{ crew_user }}"
+    group: "{{ _crew_user_group }}"
+    mode: "0644"
+  register: _crew_bench_unit_file
+
+# systemctl -M rather than the systemd module, for the reason claude.yml
+# gives.
+- name: Read the workers' user units again
+  ansible.builtin.command:  # noqa: command-instead-of-module no-handler
+    cmd: systemctl --user -M {{ crew_user }}@ daemon-reload
+  when: _crew_bench_unit_file is changed
+  changed_when: true
+
+# Each action with its one argument: sudo allows no other. The rule spares the
+# manager a password and is no privilege boundary (see the README).
+- name: Let the manager start, stop and follow the bench, and nothing else as root
+  community.general.sudoers:
+    name: crew-bench
+    user: "{{ crew_manager }}"
+    runas: root
+    commands:
+      - "{{ crew_root }}/bench-ctl start"
+      - "{{ crew_root }}/bench-ctl stop"
+      - "{{ crew_root }}/bench-ctl status"
+      - "{{ crew_root }}/bench-ctl logs"

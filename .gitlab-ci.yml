@@ -107,12 +107,26 @@ changelog:
     - pip install --quiet antsibull-changelog==0.37.0
   script: jobs/changelog
 
-# `jobs/` holds job scripts only, and each one is linted. On every pipeline,
-# see `workflow:` above.
+# `jobs/` holds job scripts only, `files/` the scripts the role installs, and
+# each one is linted. On every pipeline, see `workflow:` above.
 shellcheck:
   image: docker.io/koalaman/shellcheck-alpine:v0.12.0
   script:
-    - shellcheck jobs/*
+    - shellcheck jobs/* files/*
+
+# The scripts the role installs, against a fake systemctl and a fake harness.
+# They need bash and flock, which the image has.
+unittest:
+  image: docker.io/library/python:3.15
+  rules:
+    - *on-default-branch
+    - changes:
+        compare_to: refs/heads/main
+        paths:
+          - .gitlab-ci.yml
+          - files/**/*
+          - tests/**/*
+  script: python3 -m unittest discover -s tests
 
 # A tag publishes what the changelog holds: the import below waits for this
 # job, so a release nobody wrote down never reaches Galaxy.

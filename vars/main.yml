@@ -30,7 +30,7 @@ _crew_runners: >-
   {{ (_crew_profiles.values() | map(attribute='runner', default='') | list
       + _crew_seed_runners | default([])) | unique | list }}
 _crew_claude: "{{ 'claude-code' in _crew_runners }}"
-_crew_kilo: "{{ 'kilo' in _crew_runners }}"
+_crew_kilo: "{{ 'kilo' in _crew_runners or crew_bench | bool }}"
 
 # Whether a profile on kilo names a model of Kilo's own gateway (`kilo/…`,
 # such as `kilo/kilo-auto/free`): the workers' Kilo then lets that provider
@@ -40,6 +40,13 @@ _crew_kilo_gateway: >-
      | selectattr('runner', 'equalto', 'kilo')
      | map(attribute='model', default='') | select('match', 'kilo/')
      | list | length > 0 }}
+
+# Where the bench's virtual environment is, and the unit's name. And Kilo's
+# native binary, beside the launcher the workers' `kilo` link leads to (see
+# bench.yml).
+_crew_bench_venv: "{{ _crew_home }}/.local/share/crew/bench-venv"
+_crew_bench_kilo: "{{ _crew_bench_kilo_link.stdout | default('') | dirname }}/.kilo"
+_crew_bench_unit: crew-bench.service
 
 # Whether crew_version has `manager.py sources` and refuses the keys below:
 # a release from 0.29.0 on, or a branch or commit, taken as newer than any

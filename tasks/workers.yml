@@ -192,6 +192,10 @@
       says how to make it.
     quiet: true
 
+- name: What the bench needs
+  ansible.builtin.include_tasks: bench-checks.yml
+  when: crew_bench | bool
+
 # Step 2, and the Kilo CLI of crew's Kilo Code page: each runner a profile
 # names or the seed's models an account spends run on. One neither names is
 # left as found, installed earlier or not.
@@ -340,6 +344,9 @@
     user: "{{ crew_manager }}"
     runas: "{{ crew_user }}"
     commands: "{{ _crew_launcher }}"
+
+- name: Crew's bench as a service of the workers
+  ansible.builtin.include_tasks: "{{ 'bench.yml' if crew_bench | bool else 'bench-off.yml' }}"
 
 # Step 8, last: the launcher, the scopes and the token files must be there
 # before the timer first fires.

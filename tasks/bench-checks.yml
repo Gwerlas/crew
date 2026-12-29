@@ -1,0 +1,72 @@
+---
+# What the bench needs, refused before the runners and the service are
+# installed. Included by workers.yml once the release is checked out, since
+# whether it holds the harness is read from the checkout.
+
+# A dry run does not check the release out: on a host where that would change
+# it, the harness is not there to read.
+- name: Harness of the published crew
+  ansible.builtin.slurp:
+    src: "{{ crew_src }}/bench/harness.py"
+  register: _crew_bench_harness
+  failed_when: false
+
+# --min-free-gib is the floor of free disk that stops a run of days before it
+# fills the host (crew's harness, from the release that fixed it).
+- name: Refuse a crew_version that has no bench to run
+  ansible.builtin.assert:
+    that: _crew_bench_harness.content | default('') | b64decode is search('--min-free-gib')
+    fail_msg: >-
+      crew_bench is true, but crew {{ crew_version }} has no bench/harness.py
+      with --min-free-gib: set crew_version to a release that has it.
+    quiet: true
+  when: not (ansible_check_mode and _crew_checkout is changed)
+
+- name: Subordinate ID ranges of the workers' user
+  ansible.builtin.slurp:
+    src: "/etc/{{ item }}"
+  loop:
+    - subuid
+    - subgid
+  register: _crew_bench_subids
+  failed_when: false
+
+- name: Refuse workers' user without the subordinate IDs rootless podman needs
+  ansible.builtin.assert:
+    that: >-
+      _crew_bench_subids.results | map(attribute='content', default='') | map('b64decode')
+      | select('search', '(?m)^' + crew_user + ':') | list | length == 2
+    fail_msg: >-
+      crew_bench is true, but {{ crew_user }} has no range in both /etc/subuid
+      and /etc/subgid, which rootless podman needs.
+    quiet: true
+  # A dry run on a host where the user does not exist yet cannot tell.
+  when: not (ansible_check_mode and _crew_account is changed)
+
+- name: Look for podman and Python's venv module of the workers' user
+  ansible.builtin.command:
+    cmd: runuser -l {{ crew_user }} -c '{{ item.check }}'
+  loop:
+    - name: podman
+      check: command -v podman
+    - name: Python's venv module
+      check: python3 -c "import ensurepip, venv"
+  loop_control:
+    label: "{{ item.name }}"
+  register: _crew_bench_tools
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Refuse workers' user without podman or Python's venv module
+  ansible.builtin.assert:
+    that: item.rc == 0
+    fail_msg: >-
+      crew_bench is true, but {{ crew_user }} has no {{ item.item.name }}:
+      install it on the host, the role does not.
+    quiet: true
+  loop: "{{ _crew_bench_tools.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  # A dry run on a host where the user does not exist yet cannot tell.
+  when: not (ansible_check_mode and _crew_account is changed)

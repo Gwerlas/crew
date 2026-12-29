@@ -1,0 +1,153 @@
+#!/bin/bash
+# What crew-bench.service runs, as crew_user: the bench harness with the
+# arguments of the run file, and the gateway's key in its environment.
+#
+# The key is read from a file of the user who runs this, so it is in no unit,
+# no variable of the role and no argument: it reaches the harness through the
+# environment of the process alone, which is where the harness reads it. The
+# settings come from the unit's Environment=, none of them secret.
+#
+# This is a script, not a unit's ExecStart with arguments, because the run file
+# is data the manager writes and a unit file is not.
+set -eu
+
+: "${BENCH_DIR:?}" "${BENCH_PYTHON:?}" "${BENCH_HARNESS:?}" "${BENCH_KILO:?}"
+runfile=$BENCH_DIR/bench-run.json
+keyfile=${BENCH_KEY_FILE:-$HOME/.config/crew/kilo-key}
+
+die() {
+  echo "bench-run: $*" >&2
+  exit 1
+}
+
+# Separated by the unit separator (0x1f), which no setting holds: whether the
+# run needs the gateway's key, the results directory, then the harness's
+# arguments. Read into a variable, not through a process substitution, so that
+# a refusal stops this script. The run file is data the manager writes: every
+# key is checked, and one this script does not know is refused, so that a typo
+# is not a setting silently left out.
+sep=$'\x1f'
+out=$("$BENCH_PYTHON" -I - "$runfile" "$BENCH_DIR" <<'PY'
+import json
+import math
+import os
+import sys
+
+path, bench_dir = sys.argv[1:]
+KNOWN = {"runner", "models", "only", "repo", "ollama_url", "ollama_host",
+         "min_free_gib", "results"}
+
+
+def refuse(why):
+    sys.exit(f"bench-run: {path}: {why}")
+
+
+try:
+    with open(path) as f:
+        run = json.load(f)
+except (OSError, ValueError) as e:
+    refuse(e)
+if not isinstance(run, dict):
+    refuse("must hold an object")
+if set(run) - KNOWN:
+    refuse("unknown key: " + ", ".join(sorted(set(run) - KNOWN)))
+if run.get("runner") != "kilo":
+    refuse('runner must be "kilo": the service runs no other')
+
+
+def strings(key, required=False):
+    value = run.get(key, [])
+    if required and not value:
+        refuse(f"{key} is required")
+    if not isinstance(value, list) or not all(isinstance(v, str) and v and v.isprintable()
+                                              and "," not in v for v in value):
+        refuse(f"{key} must be a list of non-empty strings without a comma")
+    return value
+
+
+def text(key):
+    value = run.get(key, "")
+    if not isinstance(value, str) or not value.isprintable():
+        refuse(f"{key} must be a string on one line")
+    return value
+
+
+models = strings("models", required=True)
+only = strings("only")
+free = run.get("min_free_gib")
+if (isinstance(free, bool) or not isinstance(free, (int, float))
+        or not math.isfinite(free) or free <= 0):
+    refuse("min_free_gib must be a positive number")
+# The results stay under the bench directory: the manager, who writes the run
+# file, does not choose where the workers' user writes. A link is followed by
+# realpath, so one that leads out is refused as a ".." is.
+name = text("results") or "results"
+results = os.path.join(bench_dir, name)
+if (os.path.isabs(name) or ".." in name.split("/")
+        or not os.path.realpath(results).startswith(os.path.realpath(bench_dir) + os.sep)):
+    refuse("results must be a directory under " + bench_dir)
+args = ["--runner", "kilo", "--models", ",".join(models), "--results",
+        os.path.join(results, "results.jsonl"), "--min-free-gib", str(free)]
+if only:
+    args += ["--only", ",".join(only)]
+for key, flag in (("repo", "--repo"), ("ollama_url", "--ollama-url"),
+                  ("ollama_host", "--ollama-host")):
+    if text(key):
+        args += [flag, text(key)]
+needs_key = any(not m.startswith("ollama/") for m in models)
+sys.stdout.write("\x1f".join(["gateway" if needs_key else "local", results, *args]))
+PY
+) || exit 1
+IFS=$sep read -r -a parsed <<<"$out"
+mode=${parsed[0]}
+results=${parsed[1]}
+args=("${parsed[@]:2}")
+
+# The lock is a file crew_user writes, in the results directory it owns, so a
+# second wrapper stops whoever started it. The descriptor stays open through
+# the exec below, and the lock with it: it is released when the harness and
+# every process that inherited the descriptor are gone. The harness starts its
+# commands with Python's subprocess, which closes the descriptors it was not
+# told to pass, so a container or a command that outlives it does not hold the
+# lock (tests/test_bench.py checks it).
+exec 9>>"$results/.lock" || die "cannot write $results/.lock"
+flock -n 9 || die "another run holds $results/.lock"
+
+# The key's file is one the workers' user owns, alone: a regular file, mode
+# 0600, holding the key on one line. It is opened without following a link, and
+# what is checked is the file opened. The message names the file, never what it
+# holds.
+if [ "$mode" = gateway ]; then
+  KILO_API_KEY=$("$BENCH_PYTHON" -I - "$keyfile" <<'PY'
+import os
+import stat
+import sys
+
+path = sys.argv[1]
+
+
+def refuse(why):
+    sys.exit(f"bench-run: {path}: {why}")
+
+
+try:
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+except OSError as e:
+    refuse(f"cannot open the gateway key's file ({e.strerror})")
+st = os.fstat(fd)
+if not stat.S_ISREG(st.st_mode):
+    refuse("must be a regular file")
+if st.st_uid != os.getuid() or stat.S_IMODE(st.st_mode) != 0o600:
+    refuse("must be owned by the user who runs the bench, mode 0600")
+with os.fdopen(fd) as f:
+    key = f.read()
+key = key.removesuffix("\n")
+if not key.strip() or "\n" in key or key != key.strip():
+    refuse("must hold the key alone, on one line")
+sys.stdout.write(key)
+PY
+  ) || exit 1
+  export KILO_API_KEY
+fi
+
+exec "$BENCH_PYTHON" "$BENCH_HARNESS" --binary "$BENCH_KILO" "${args[@]}"
