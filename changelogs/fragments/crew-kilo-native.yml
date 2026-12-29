@@ -1,0 +1,8 @@
+---
+bugfixes:
+  - >-
+    Install the workers' Kilo CLI with ``--allow-scripts=@kilocode/cli``, so that
+    npm 12 runs its postinstall script and the native binary ``.kilo`` is made,
+    and install it again when that binary is missing, which ``kilo --version``
+    does not show
+    (`#19 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/19>`__).

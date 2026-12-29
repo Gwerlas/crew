@@ -5,8 +5,7 @@
 # -g` reads the system prefix) and never upgrades itself: at `latest`, the role
 # asks the registry for the latest release on every run instead. runuser rather
 # than become_user, for the reason claude.yml gives. Like `claude --version`,
-# `kilo --version` prints nothing when the binary is missing, hence the
-# regex.
+# `kilo --version` may print no version at all, hence the regex.
 #
 # npm comes from the system's Node.js, which this role does not install.
 - name: Look for the npm Kilo installs with
@@ -45,13 +44,34 @@
   failed_when: _crew_kilo_latest.rc != 0 and not (ansible_check_mode and _crew_account is changed)
   when: not _crew_kilo_pinned | bool
 
+# The launcher's package keeps Kilo's native binary, `.kilo`, in the same
+# directory: its postinstall script puts it there. `kilo --version` answers
+# without it, through the launcher's fallback, so the version alone does not
+# tell a Kilo that lacks it.
+- name: Find the launcher of the workers' Kilo
+  ansible.builtin.command:
+    cmd: runuser -l {{ crew_user }} -c 'readlink -f {{ _crew_home }}/.local/bin/kilo'
+  register: _crew_kilo_link
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Look for the native binary of the workers' Kilo
+  ansible.builtin.stat:
+    path: "{{ _crew_kilo_link.stdout | dirname }}/.kilo"
+  register: _crew_kilo_native
+
+# npm 12 blocks the install scripts of dependencies unless told otherwise, and
+# the package's postinstall is the one that makes `.kilo`: the flag names that
+# package alone. npm 11 does not know the flag, and installs as before.
 - name: Install the Kilo CLI for the workers
   ansible.builtin.command:
     cmd: >-
       runuser -l {{ crew_user }} -c 'npm install --global --no-fund --no-audit
+      --allow-scripts=@kilocode/cli
       --prefix {{ _crew_home }}/.local @kilocode/cli@{{ _crew_kilo_wanted }}'
   changed_when: true
-  when: _crew_kilo_found != _crew_kilo_wanted
+  when: _crew_kilo_found != _crew_kilo_wanted or not _crew_kilo_native.stat.exists
   vars:
     _crew_kilo_found: "{{ _crew_kilo_installed.stdout | regex_search('\\d+\\.\\d+\\.\\d+') | default('', true) }}"
     _crew_kilo_wanted: "{{ crew_kilo_version if _crew_kilo_pinned | bool else _crew_kilo_latest.stdout | trim }}"
