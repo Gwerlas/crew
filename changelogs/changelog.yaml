@@ -136,3 +136,42 @@ releases:
       - release-0.8.1.yml
       - roles-briefs-runners.yml
     release_date: '2026-12-25'
+  0.9.0:
+    changes:
+      breaking_changes:
+        - 'From crew 0.55.0 on, or with a branch or a commit as ``crew_version``, the role installs the skills under ``crew_root/skills/``,
+          beside ``src/`` and ``agents/``, and runs ``crew_root/src/crew/crew sources``
+          as root in place of the script of ``crew-manager``. The launcher is ``crew_root/skills/crew-member/run``:
+          the role refuses a ``crew.launcher`` that names another path from that release
+          on, and removes the ``crew-manager`` and ``crew-member`` directories it
+          installed directly under ``crew_root``. A team that links the skills in
+          its ``.claude/skills`` moves those links too, as crew''s upgrading guide
+          says (`#18 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/18>`__).'
+      bugfixes:
+        - 'Add the workers'' user to ``crew_groups`` with ``append: true``, so a run
+          no longer removes supplementary groups the user gained elsewhere; a group
+          dropped from ``crew_groups`` now stays until removed by hand (`#7 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/7>`__).'
+        - Install the workers' Kilo CLI with ``--allow-scripts=@kilocode/cli``, so
+          that npm 12 runs its postinstall script and the native binary ``.kilo``
+          is made, and install it again when that binary is missing, which ``kilo
+          --version`` does not show (`#19 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/19>`__).
+        - 'Refuse a team configuration without ``crew.handbook`` before anything changes:
+          from crew 0.29.0 on crew requires the key, and checks it only when ``manager.py
+          sources`` clones the handbook, at the last task of the run (`#6 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/6>`__).'
+      minor_changes:
+        - 'Add ``crew_bench`` and ``crew_bench_dir``: with ``crew_bench`` true, the
+          role runs crew''s bench as a user service of the workers'' user, which the
+          manager starts and stops with ``bench-ctl`` through a sudo rule of its own, which needs crew 0.55.0 or later
+          (`#19 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/19>`__).'
+      release_summary: 'crew''s bench can run as a service of the workers'' user,
+        started and stopped by the manager. From crew 0.55.0 on, the role installs
+        the skills under ``skills/`` and the launcher moves: see the breaking change
+        before raising ``crew_version``.'
+    fragments:
+      - crew-bench.yml
+      - crew-handbook.yml
+      - crew-kilo-native.yml
+      - crew-layout.yml
+      - crew-workers-groups.yml
+      - release-0.9.0.yml
+    release_date: '2026-12-29'

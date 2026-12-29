@@ -1,7 +1,0 @@
----
-minor_changes:
-  - >-
-    Add ``crew_bench`` and ``crew_bench_dir``: with ``crew_bench`` true, the
-    role runs crew's bench as a user service of the workers' user, which the
-    manager starts and stops with ``bench-ctl`` through a sudo rule of its own
-    (`#19 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/19>`__).
