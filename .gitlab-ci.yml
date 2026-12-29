@@ -26,7 +26,8 @@ workflow:
 
 # No molecule job yet: the role has no scenario, see CONTRIBUTING.md.
 # At the root, ansible-lint also reads the changelog and the Markdown linter's
-# settings, which are YAML too.
+# settings, which are YAML too. The collections come from GitHub, not Galaxy:
+# see CONTRIBUTING.md.
 ansible-lint:
   image: docker.io/gwerlas/ansible-lint:26.11.1
   rules:
@@ -44,7 +45,9 @@ ansible-lint:
           - requirements.yml
           - tasks/**/*
           - vars/**/*
-  script: ansible-lint
+  script:
+    - galaxy-from-git requirements.yml ~/.ansible
+    - ansible-lint
 
 # The same lint, on the role as a user installs it, under `roles/<name>/`.
 # `var-naming[no-role-prefix]` finds the role's name from that path, so at the

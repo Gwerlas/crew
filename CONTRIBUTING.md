@@ -32,6 +32,12 @@ variable belongs to), markdownlint, ShellCheck over `jobs/`, and the changelog
 checks. Each runs locally with the same command as its job in
 [`.gitlab-ci.yml`](.gitlab-ci.yml).
 
+The two ansible-lint jobs install the collections of `requirements.yml` from
+GitHub with [`galaxy-from-git`](https://hub.docker.com/r/gwerlas/ansible-core),
+a command of the lint image, so they do not need Ansible Galaxy. To run
+`jobs/ansible-lint-installed` by hand, do it in the lint image, pulled again
+first: a copy pulled before the command was added may lack it.
+
 The role has no Molecule scenario yet, so nothing converges it in CI: a change
 to a task is checked by running it on a host, then running it again to see it
 changes nothing. Say in the merge request on which distribution, and with which

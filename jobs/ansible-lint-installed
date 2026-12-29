@@ -7,6 +7,9 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 play=$(mktemp -d)
 trap 'rm -rf "$play"' EXIT
 
+# Galaxy may be down: the collections come from GitHub, see CONTRIBUTING.md.
+galaxy-from-git "$root/requirements.yml" ~/.ansible
+
 mkdir -p "$play/roles/crew"
 
 # Every top-level directory but the ones that are not the role's, so a
