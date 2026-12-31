@@ -88,8 +88,8 @@
 # the notice of a newer minor, and the patch upgrade Kilo runs at start should
 # it ever find an install method it knows.
 # enabled_providers keeps out every provider but the local one, and Kilo's own
-# gateway when a profile names one of its models: no login, no account spent
-# (see the README).
+# gateway when a profile names one of its models. The role never logs Kilo in:
+# the README says what a login made by hand changes.
 - name: Kilo configuration of the workers
   ansible.builtin.copy:
     dest: "{{ _crew_home }}/.config/kilo/kilo.json"
