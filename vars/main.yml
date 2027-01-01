@@ -32,14 +32,16 @@ _crew_runners: >-
 _crew_claude: "{{ 'claude-code' in _crew_runners }}"
 _crew_kilo: "{{ 'kilo' in _crew_runners or crew_bench | bool }}"
 
-# Whether a profile on kilo names a model of Kilo's own gateway (`kilo/…`,
-# such as `kilo/kilo-auto/free`): the workers' Kilo then lets that provider
-# through beside the local one.
+# Whether Kilo's own gateway (`kilo/…` models, such as `kilo/kilo-auto/free`)
+# is open to the workers' Kilo beside the local one: when an account lists
+# `kilo-gateway`, so that the pick may take its models, or when a profile on
+# kilo names one of them.
 _crew_kilo_gateway: >-
-  {{ _crew_profiles.values() | selectattr('runner', 'defined')
-     | selectattr('runner', 'equalto', 'kilo')
-     | map(attribute='model', default='') | select('match', 'kilo/')
-     | list | length > 0 }}
+  {{ 'kilo-gateway' in _crew_account_providers
+     or (_crew_profiles.values() | selectattr('runner', 'defined')
+         | selectattr('runner', 'equalto', 'kilo')
+         | map(attribute='model', default='') | select('match', 'kilo/')
+         | list | length > 0) }}
 
 # Where the bench's virtual environment is, and the unit's name. And Kilo's
 # native binary, beside the launcher the workers' `kilo` link leads to (see

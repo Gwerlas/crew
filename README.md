@@ -23,21 +23,26 @@ to 6 and 8, at the crew release `crew_version` names:
    by hand;
 2. the runners your configuration needs: those your `profiles`, optional, name,
    and those of the models of crew's seed at `crew_version` whose provider an
-   account's `providers` lists, the only models the pick takes. Accounts that
-   list `anthropic` give Claude Code, and accounts that list `ollama` or
-   `kilo-gateway` give the Kilo CLI. Claude Code is installed for the workers,
-   with their token, when one of those runs on `claude-code`; the Kilo CLI,
-   configured on a local Ollama, when one runs on `kilo` or `crew_bench` is true
-   (see [The bench](#the-bench)). When a profile names a model of Kilo's own
-   gateway (`kilo/kilo-auto/free`), the role lets Kilo reach the gateway too:
-   keep such a profile to public projects, since the upstream hosts of the free
-   models, and of some paid ones, may log what a run sends them and train on it,
-   as the gateway's [catalogue](https://api.kilo.ai/api/gateway/models) says of
-   each model. The role does not log Kilo in, and without a login the gateway
-   answers only its free models (Kilo CLI 7.8.40). You may log the workers' Kilo
-   in yourself (`kilo auth login`, as the workers' user): the workers' runs then
-   use that Kilo account and can spend its credit, and any run of that user can
-   read the login, so take a Kilo account that holds no payment card;
+   account's `providers` lists. Accounts that list `anthropic` give Claude Code,
+   and accounts that list `ollama` or `kilo-gateway` give the Kilo CLI. Claude
+   Code is installed for the workers, with their token, when one of those runs
+   on `claude-code`; the Kilo CLI, configured on a local Ollama, when one runs
+   on `kilo` or `crew_bench` is true (see [The bench](#the-bench)). Either of
+   two things lets the workers' Kilo reach Kilo's whole gateway (its `kilo/`
+   models), not one model of it: an account that lists `kilo-gateway`, or a
+   profile that names a `kilo/` model, such as `kilo/kilo-auto/free`. Where an
+   account lists `kilo-gateway`, the pick may take a gateway model of crew's
+   model database, the seed or the team's own, once that database gives it what
+   the pick needs. Where only a profile names one, the pick takes none: a
+   gateway model runs only for a launch with `--profile`. Keep either case to
+   public projects: the upstream hosts of those models, the free ones and some
+   paid ones, may log what a run sends them and train on it, as the gateway's
+   [catalogue](https://api.kilo.ai/api/gateway/models) says of each model. The
+   role does not log Kilo in, and without a login the gateway answers only its
+   free models (Kilo CLI 7.8.40). You may log the workers' Kilo in yourself
+   (`kilo auth login`, as the workers' user): the workers' runs then use that
+   Kilo account and can spend its credit, and any run of that user can read the
+   login, so take a Kilo account that holds no payment card;
 3. the workers' GitLab tokens and git credential stores;
 4. the shared directories, and the run files directory;
 5. the crew release, checked out root-owned, and the installed copy: both

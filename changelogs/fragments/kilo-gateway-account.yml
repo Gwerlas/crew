@@ -1,0 +1,10 @@
+---
+bugfixes:
+  - >-
+    Kilo configuration - open Kilo's gateway when an account lists
+    ``kilo-gateway``, not only when a profile names one of its models. Before,
+    Kilo was not allowed the provider of a gateway model the pick could take.
+    A team that already lists ``kilo-gateway`` gets the gateway open with no
+    edit on its side: its upstream hosts may log what a run sends them and train
+    on it, as the README says
+    (`#21 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/21>`__).
