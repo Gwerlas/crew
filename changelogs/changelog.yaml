@@ -15,6 +15,28 @@ releases:
       - first-release.yml
       - release-0.1.0.yml
     release_date: '2026-11-13'
+  0.10.0:
+    changes:
+      bugfixes:
+        - 'Kilo configuration - open Kilo''s gateway when an account lists ``kilo-gateway``,
+          not only when a profile names one of its models. Before, Kilo was not allowed
+          the provider of a gateway model the pick could take. A team that already
+          lists ``kilo-gateway`` gets the gateway open with no edit on its side: its
+          upstream hosts may log what a run sends them and train on it, as the README
+          says (`#21 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/21>`__).'
+        - README - say that you may log the workers' Kilo in yourself, and that their
+          runs then use that Kilo account and can spend its credit; warn that some
+          paid models of Kilo's gateway, not only the free ones, may train on what
+          they are sent (`#19 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/19>`__).
+      release_summary: 'A team whose accounts list ``kilo-gateway`` gets Kilo''s gateway
+        open: a worker''s run may then use one of its models, whose hosts may log
+        what they are sent and train on it. The README says what logging the workers''
+        Kilo in changes.'
+    fragments:
+      - kilo-gateway-account.yml
+      - kilo-login.yml
+      - release-0.10.0.yml
+    release_date: '2027-01-01'
   0.2.0:
     changes:
       minor_changes:
@@ -139,9 +161,10 @@ releases:
   0.9.0:
     changes:
       breaking_changes:
-        - 'From crew 0.55.0 on, or with a branch or a commit as ``crew_version``, the role installs the skills under ``crew_root/skills/``,
-          beside ``src/`` and ``agents/``, and runs ``crew_root/src/crew/crew sources``
-          as root in place of the script of ``crew-manager``. The launcher is ``crew_root/skills/crew-member/run``:
+        - 'From crew 0.55.0 on, or with a branch or a commit as ``crew_version``,
+          the role installs the skills under ``crew_root/skills/``, beside ``src/``
+          and ``agents/``, and runs ``crew_root/src/crew/crew sources`` as root in
+          place of the script of ``crew-manager``. The launcher is ``crew_root/skills/crew-member/run``:
           the role refuses a ``crew.launcher`` that names another path from that release
           on, and removes the ``crew-manager`` and ``crew-member`` directories it
           installed directly under ``crew_root``. A team that links the skills in
@@ -161,8 +184,8 @@ releases:
       minor_changes:
         - 'Add ``crew_bench`` and ``crew_bench_dir``: with ``crew_bench`` true, the
           role runs crew''s bench as a user service of the workers'' user, which the
-          manager starts and stops with ``bench-ctl`` through a sudo rule of its own, which needs crew 0.55.0 or later
-          (`#19 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/19>`__).'
+          manager starts and stops with ``bench-ctl`` through a sudo rule of its own,
+          which needs crew 0.55.0 or later (`#19 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/19>`__).'
       release_summary: 'crew''s bench can run as a service of the workers'' user,
         started and stopped by the manager. From crew 0.55.0 on, the role installs
         the skills under ``skills/`` and the launcher moves: see the breaking change

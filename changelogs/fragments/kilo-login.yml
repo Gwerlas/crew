@@ -1,8 +1,0 @@
----
-bugfixes:
-  - >-
-    README - say that you may log the workers' Kilo in yourself, and that their
-    runs then use that Kilo account and can spend its credit; warn that some
-    paid models of Kilo's gateway, not only the free ones, may train on what
-    they are sent
-    (`#19 <https://gitlab.com/yoanncolin/ansible/roles/crew/-/issues/19>`__).
